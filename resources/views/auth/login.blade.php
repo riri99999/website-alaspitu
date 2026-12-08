@@ -149,7 +149,7 @@
             font-size: 13px;
             margin-top: 6px;
         }
-        
+
         .google-btn {
     width: 100%;
     padding: 14px;
@@ -178,6 +178,8 @@
 }
 .google-btn {
     transition: all 0.3s ease;
+    text-decoration: none;
+    box-sizing: border-box;
 }
 
 .google-btn:hover {
@@ -190,6 +192,8 @@
 .highlight {
     color: #FBBC05;
 }
+
+
         @media(max-width: 768px) {
             .container {
                 flex-direction: column;
@@ -259,10 +263,10 @@
                 Login
             </button>
 
-           <button type="button" class="google-btn">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"alt="Google">
+           <a href="{{ route('google.redirect') }}" class="google-btn">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
             Login Dengan Google
-        </button>
+        </a>
         </form>
 
         <p class="register">
