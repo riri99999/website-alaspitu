@@ -32,7 +32,7 @@
             max-width: 1100px;
             min-height: 600px;
             display: flex;
-            background: white;
+            background: transparant;
             border-radius: 20px;
             overflow: hidden;
             box-shadow: 0 5px 25px rgba(0,0,0,0.1);
@@ -93,6 +93,7 @@
         input[type="text"],
         input[type="email"],
         input[type="password"] {
+            background: transparent;
             width: 100%;
             padding: 14px;
             border: 1px solid #ddd;
