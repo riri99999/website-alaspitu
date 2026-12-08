@@ -271,7 +271,7 @@
                     Ingat Saya
                 </label>
 
-                <a href="#">Lupa Kata Sandi?</a>
+                <a href="{{ route('password.request') }}">Lupa Kata Sandi?</a>
             </div>
 
             <button type="submit" class="login-btn">

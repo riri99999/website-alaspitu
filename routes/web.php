@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,6 +5,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -56,3 +57,26 @@ Route::get('/register', [RegisterController::class, 'showRegister'])
 
 Route::post('/register', [RegisterController::class, 'register'])
     ->name('register.process');
+
+// Forgot Password
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotPassword'])
+    ->name('password.request');
+
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])
+    ->name('password.email');
+
+// Halaman Cek Email
+Route::get('/check-email', function () {
+    return view('auth.check-email');
+})->name('password.check');
+
+// Reset Password
+Route::get('/reset-password/{token}', [
+    ForgotPasswordController::class,
+    'showResetForm'
+])->name('password.reset');
+
+Route::post('/reset-password', [
+    ForgotPasswordController::class,
+    'resetPassword'
+])->name('password.update');
