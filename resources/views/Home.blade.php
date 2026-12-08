@@ -113,10 +113,10 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
 <!-- NAVBAR -->
 <header class="navbar">
   <div class="container">
-    <a href="#" class="logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
+    <a href="{{ url('/') }}" class="logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
     <nav class="nav-menu">
-      <a href="#" class="active">Beranda</a>
-      <a href="#tentang">Tentang Kami</a>
+      <a href="{{ url('/') }}" class="active">Beranda</a>
+      <a href="{{ url('/tentang') }}">Tentang Kami</a>
       <a href="#event">Event</a>
       <a href="#blog">Blog</a>
     </nav>
@@ -130,7 +130,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
     <div>
       <h1>Lebih Dekat dengan <span class="accent">Alam</span>,<br>Lebih Banyak Cerita</h1>
       <p>Alas Pitu Baturraden hadir sebagai destinasi wisata alam bagi siapa saja yang ingin menikmati suasana hijau, udara sejuk.</p>
-      <a href="#tentang" class="btn">Kenali Alas Pitu <span>→</span></a>
+      <a href="{{ url('/tentang') }}" class="btn">Kenali Alas Pitu <span>→</span></a>
       <div class="socials">
         <a href="#" class="social-icon"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram" width="18"></a>
         <a href="#" class="social-icon"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok" width="18"></a>
@@ -254,7 +254,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
 <footer>
   <div class="container">
     <div class="footer-top">
-      <a href="#" class="footer-logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
+      <a href="{{ url('/') }}" class="footer-logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
       <p>Ajak keluargamu dan teman-temanmu berkunjung ke Alas Pitu Baturraden hari ini!</p>
       <div class="footer-col">
         <h5>Beranda</h5>
@@ -262,7 +262,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
         <a href="#">Contact</a>
       </div>
       <div class="footer-col">
-        <h5>Tentang Kami</h5>
+        <h5><a href="{{ url('/tentang') }}">Tentang Kami</a></h5>
         <a href="#blog">Blog</a>
       </div>
       <div class="footer-col">
