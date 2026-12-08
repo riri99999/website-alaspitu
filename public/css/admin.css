@@ -765,11 +765,517 @@ textarea.field__input {
 .tombol--ya:hover { background: #b01212; }
 .tombol--tidak { border: 1px solid #d8d8d8; background: #fff; color: var(--teks-abu); }
 
+/* ---------------- Halaman Konfirmasi Pesanan ---------------- */
+
+.pesanan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 455px) minmax(0, 549px);
+    gap: 25px;
+    align-items: start;
+    margin-top: 38px;
+}
+
+.panel--pesanan { border-radius: 15px; }
+
+/* Lencana status pesanan */
+
+.status {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    height: 23px;
+    padding: 0 10px;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 14px;
+    letter-spacing: -0.31px;
+    white-space: nowrap;
+}
+
+.status--besar { height: 32px; }
+
+.status--kuning { background: rgba(251, 188, 5, 0.32); color: #b68b0e; }
+.status--besar.status--kuning { background: #fae3a1; }
+.status--hijau { background: #e3f5e9; color: var(--hijau); }
+.status--abu { background: #eeeeee; color: #7c7c7c; }
+.status--merah { background: rgba(255, 175, 169, 0.32); color: var(--merah); }
+
+/* Avatar inisial (pengunjung belum punya foto profil) */
+
+.avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 100px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+    font-weight: 700;
+}
+
+.avatar--kecil { width: 44px; height: 44px; font-size: 18px; }
+.avatar--besar { width: 93px; height: 93px; font-size: 36px; }
+
+.kosong {
+    margin: 0;
+    padding: 40px 10px;
+    color: var(--teks-abu);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Daftar pesanan (kiri) */
+
+.daftar-pesanan { min-height: 685px; }
+
+.daftar-pesanan__kepala {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 61px;
+    margin: 0;
+    background: var(--hijau);
+    color: #fff;
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.daftar-pesanan__isi { padding: 21px 18px 24px 19px; }
+
+.cari {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 40px;
+    border: 1px solid rgba(0, 0, 0, 0.23);
+    border-radius: 11px;
+}
+
+.cari:focus-within { border-color: var(--hijau); box-shadow: 0 0 0 3px rgba(32, 92, 59, 0.12); }
+
+.cari__tombol {
+    display: inline-flex;
+    flex: 0 0 16px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.cari__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--teks);
+    font-size: 16px;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.cari__input::placeholder { color: var(--teks-abu); }
+
+.kartu-pesanan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 16px;
+}
+
+.kartu-pesanan {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 34px 25px;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--teks);
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.kartu-pesanan:hover { border-color: rgba(32, 92, 59, 0.5); }
+
+.kartu-pesanan.is-aktif {
+    border-color: var(--hijau);
+    background: #f6faf5;
+}
+
+.kartu-pesanan__teks {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.kartu-pesanan__nama { font-size: 18px; font-weight: 600; }
+.kartu-pesanan__meta { font-size: 15px; }
+
+.daftar-pesanan__kaki {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+/* Detail pesanan (kanan) */
+
+.detail-pesanan { min-height: 935px; }
+
+.detail-pesanan__kepala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 78px;
+    padding: 0 41px;
+    background: var(--hijau);
+    color: #fff;
+}
+
+.detail-pesanan__kepala h2 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.kosong--detail { padding: 120px 40px; }
+
+.detail-pesanan__isi { padding: 38px 34px 38px; }
+
+.pemesan {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--garis);
+}
+
+.pemesan__profil {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.pemesan__teks {
+    min-width: 0;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.pemesan__teks p {
+    margin: 0 0 8px;
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;   /* email panjang dipotong "..." (lengkapnya di title) */
+    white-space: nowrap;
+}
+
+.pemesan__teks .pemesan__nama {
+    margin-bottom: 10px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.kode-pesanan {
+    flex: 0 0 auto;
+    min-width: 173px;
+    padding: 22px 22px 22px 26px;
+    border-radius: 7px;
+    background: #e3f5e9;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.kode-pesanan p {
+    margin: 0;
+    font-size: 15px;
+}
+
+.kode-pesanan .kode-pesanan__nilai {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;   /* kode booking (#AP20261206001) jangan terpotong 2 baris */
+}
+
+.judul-bagian {
+    margin: 20px 0;
+    color: var(--hijau);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.judul-bagian--bukti { margin-top: 38px; }
+
+/* Tabel rincian */
+
+.rincian {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--teks);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: -0.31px;
+}
+
+.rincian th {
+    padding: 10px;
+    border-bottom: 1px solid var(--garis);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.rincian td {
+    padding: 13px 10px 0;
+    vertical-align: middle;
+}
+
+.rincian tbody tr:last-child td { padding-bottom: 3px; }
+
+.rincian__no { width: 40px; font-size: 15px; }
+.rincian__tengah { text-align: center !important; }
+.rincian__kanan { text-align: right !important; }
+
+.rincian__tiket { max-width: 110px; }
+
+.rincian__tiket small {
+    display: block;
+    margin-top: 4px;
+    color: var(--teks-abu);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Ringkasan biaya */
+
+.ringkasan { margin: 0; }
+
+.ringkasan__baris {
+    display: flex;
+    justify-content: flex-end;
+    gap: 26px;
+    padding: 10px;
+    border-top: 1px solid var(--garis);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: -0.31px;
+}
+
+.ringkasan__baris dt,
+.ringkasan__baris dd {
+    margin: 0;
+    min-width: 75px;
+    text-align: right;
+}
+
+.ringkasan__total {
+    margin-top: 12px;
+    border: 0;
+    border-radius: 5px;
+    background: #e3f5e9;
+    font-weight: 700;
+}
+
+/* Bukti pembayaran */
+
+.bukti-kosong {
+    margin: 0;
+    padding: 26px 14px;
+    border: 1px dashed rgba(0, 0, 0, 0.2);
+    border-radius: 7px;
+    color: var(--teks-abu);
+    font-size: 13px;
+    text-align: center;
+}
+
+.bukti {
+    display: flex;
+    align-items: flex-end;
+    gap: 21px;
+    padding: 26px 14px;
+    border: 1px solid var(--garis);
+    border-radius: 7px;
+}
+
+.bukti__gambar {
+    position: relative;
+    display: flex;
+    flex: 0 0 133px;
+    height: 180px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--hijau-muda);
+}
+
+.bukti__foto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.bukti__perbesar {
+    position: absolute;
+    left: 97px;
+    top: 141px;
+    display: inline-flex;
+    padding: 5.739px;
+    border: 0;
+    border-radius: 15.13px;
+    background: var(--hijau);
+    cursor: pointer;
+}
+
+.bukti__info {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 13px;
+    font-size: 12px;
+    line-height: 14px;
+    letter-spacing: -0.31px;
+}
+
+.bukti__file {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bukti__file strong { color: var(--hijau); font-weight: 700; }
+
+.bukti__meta {
+    display: grid;
+    grid-template-columns: 54px 108px;
+    justify-content: space-between;
+    row-gap: 6px;
+    max-width: 253px;
+    margin: 4px 0 4px;
+    color: var(--hijau);
+}
+
+.bukti__meta dt { font-weight: 500; }
+.bukti__meta dd { margin: 0; font-weight: 700; }
+
+.bukti__catatan {
+    margin: 0;
+    padding: 12px 19px;
+    border-radius: 5px;
+    background: #ffedb9;
+}
+
+.bukti__catatan strong { font-weight: 700; }
+
+.bukti__unduh {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--hijau);
+    font-weight: 500;
+}
+
+.bukti__unduh span { text-decoration: underline; }
+
+.bukti__hilang {
+    margin: 0;
+    color: var(--merah);
+}
+
+/* Tombol konfirmasi */
+
+.detail-pesanan__aksi {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.detail-pesanan__aksi form { flex: 1; margin: 0; }
+
+.tombol--tolak {
+    flex: 0 0 130px;
+    padding: 12px;
+    border: 1px solid var(--merah);
+    border-radius: 9px;
+    background: rgba(255, 175, 169, 0.32);
+    color: var(--merah);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.tombol--tolak:hover { background: rgba(255, 175, 169, 0.55); }
+
+.bukti__catatan--ditolak { background: rgba(255, 175, 169, 0.32); color: var(--merah); }
+
+.tombol--konfirmasi {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    background: var(--hijau);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: -0.4px;
+}
+
+.tombol--konfirmasi:hover { background: #1a4b30; }
+
+.tombol--konfirmasi:disabled {
+    background: #d6dcd8;
+    color: #5f6b63;
+    cursor: not-allowed;
+}
+
+/* Pratinjau bukti besar */
+
+.modal-bukti {
+    display: flex;
+    max-width: min(640px, 100%);
+    max-height: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.modal-bukti img {
+    max-width: 100%;
+    max-height: calc(100vh - 160px);
+    border-radius: 6px;
+    object-fit: contain;
+}
+
 /* ---------------- Layar kecil ---------------- */
 
 @media (max-width: 1200px) {
     .tiket-grid { grid-template-columns: 1fr; }
     .daftar-tiket { padding-right: 43px; }
+    .pesanan-grid { grid-template-columns: 1fr; }
+    .daftar-pesanan, .detail-pesanan { min-height: 0; }
 }
 
 @media (max-width: 900px) {
@@ -780,4 +1286,7 @@ textarea.field__input {
     .nav-item.is-aktif::before { width: 10px; }
     .statistik { grid-template-columns: 1fr; }
     .konten { padding: 32px 20px; }
+    .pemesan, .bukti { flex-direction: column; align-items: stretch; }
+    .kode-pesanan { flex-basis: auto; }
+    .detail-pesanan__kepala, .detail-pesanan__isi { padding-left: 20px; padding-right: 20px; }
 }
