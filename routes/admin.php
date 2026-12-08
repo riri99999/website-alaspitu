@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PesananController;
 use App\Http\Controllers\Admin\TiketController;
 use Illuminate\Support\Facades\Route;
@@ -27,5 +28,7 @@ Route::prefix('admin')
         Route::patch('pesanan/{pesanan}/tolak', [PesananController::class, 'tolak'])->name('pesanan.tolak');
         Route::get('pesanan/{pesanan}/bukti', [PesananController::class, 'bukti'])->name('pesanan.bukti');
 
-        // Laporan Penjualan menyusul di branch berikutnya.
+        // Laporan Penjualan → admin.laporan.index, .unduh (CSV)
+        Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('laporan/unduh', [LaporanController::class, 'unduh'])->name('laporan.unduh');
     });
