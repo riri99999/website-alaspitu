@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Auth\RegisterController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -48,3 +49,10 @@ Route::post('/admin/logout', [AdminLoginController::class, 'logout'])
 Route::get('/admin/dashboard', function () {
     return view('admin.dashboard');
 })->middleware('auth:admin')->name('admin.dashboard');
+
+// Register Customer
+Route::get('/register', [RegisterController::class, 'showRegister'])
+    ->name('register');
+
+Route::post('/register', [RegisterController::class, 'register'])
+    ->name('register.process');

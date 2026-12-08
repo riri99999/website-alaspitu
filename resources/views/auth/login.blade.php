@@ -210,6 +210,15 @@
             .right {
                 padding: 35px 25px;
             }
+
+            .success {
+                color: #205C3B;
+                background: #e8f3eb;
+                padding: 12px;
+                border-radius: 8px;
+                font-size: 13px;
+                margin-bottom: 15px;
+            }
         }
     </style>
 </head>
@@ -231,6 +240,12 @@
             <div class="error">
                 {{ $errors->first() }}
             </div>
+        @endif
+
+        @if (session('success'))
+        <div class="success">
+            {{ session('success') }}
+        </div>
         @endif
 
         <form action="{{ url('/login') }}" method="POST">
@@ -271,7 +286,7 @@
 
         <p class="register">
             Belum punya akun?
-            <a href="#">Daftar Sekarang!</a>
+            <a href="{{ route('register') }}">Daftar Sekarang!</a>
         </p>
 
     </div>
