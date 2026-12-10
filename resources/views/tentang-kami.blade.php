@@ -58,7 +58,8 @@ a{text-decoration:none;color:inherit}
 .bubble{position:relative;background:#fff;border-radius:16px;padding:20px 24px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
 .bubble::after{content:"";position:absolute;left:40px;bottom:-14px;border-left:14px solid transparent;border-right:14px solid transparent;border-top:16px solid #fff;transform:skewX(-20deg)}
 .person{display:flex;align-items:center;gap:20px;margin:6px 0 0 60px}
-.person img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.person .avatar{width:80px;height:80px;flex:none;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.15);background:#fff}
+.person .avatar img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block;transform:scale(var(--zoom,1.5))}
 .person h4{font-size:24px;font-weight:600;line-height:1.2}
 .person small{display:block;font-size:11px}
 .stars{color:var(--yellow);font-size:16px;letter-spacing:2px;margin-top:6px}
@@ -73,17 +74,19 @@ a{text-decoration:none;color:inherit}
 /* Footer */
 footer{background:var(--green);color:#fff;padding:60px 0 24px}
 .footer-top{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:40px;align-items:start}
-.footer-top img{height:56px}
+.footer-logo img{height:56px}
 .footer-top p{font-size:12px;max-width:200px}
 .footer-col h5{color:var(--yellow);font-weight:500;font-size:14px;margin-bottom:12px}
 .footer-col a{display:block;font-size:12px;margin-bottom:10px}
-.footer-social{display:flex;gap:10px}
+.footer-social{display:flex;align-items:center;gap:10px}
+.footer-social a{margin-bottom:0}
+.footer-social img{width:14px;height:auto}
 .copyright{text-align:center;font-size:12px;margin-top:80px}
 
 /* Responsive */
 @media(max-width:900px){
   .intro .container,.contact .container,.visi-head,.visi-cards,.testi-grid{grid-template-columns:1fr}
-  .testi-card{padding:28px 24px}
+  .testi-card{padding:26px 23px}
   .person{margin-left:24px}
   .footer-top{grid-template-columns:1fr 1fr}
   .nav-menu{display:none}
@@ -156,7 +159,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <article class="testi-card">
         <div class="bubble">Alas Pitu jujur sangat baguss untuk wisata keluarga, karena di sana banyak hal hal yang bisa di explore.</div>
         <div class="person">
-          <img src="{{ asset('images/testimoni-budi.jpg') }}" alt="Budi Santono">
+          <div class="avatar"><img src="{{ asset('images/testimoni-budi.jpg') }}" alt="Budi Santono"></div>
           <div>
             <h4>Budi Santono</h4>
             <small>Wisatawan</small>
@@ -167,7 +170,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <article class="testi-card">
         <div class="bubble">Tempatnya menarik banget! Banyak spot unik buat foto dan suasananya nyaman untuk jalan-jalan bareng keluarga. Bakal pengin ke sini lagi!</div>
         <div class="person">
-          <img src="{{ asset('images/testimoni-nadia.jpg') }}" alt="Nadia Putri">
+          <div class="avatar"><img src="{{ asset('images/testimoni-nadia.jpg') }}" alt="Nadia Putri"></div>
           <div>
             <h4>Nadia Putri</h4>
             <small>Wisatawab</small>
@@ -198,7 +201,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
 <footer>
   <div class="container">
     <div class="footer-top">
-      <a href="{{ url('/') }}"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
+      <a href="{{ url('/') }}" class="footer-logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
       <p>Ajak keluargamu dan teman-temanmu berkunjung ke Alas Pitu Baturraden hari ini!</p>
       <div class="footer-col">
         <h5>Beranda</h5>
@@ -212,9 +215,9 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <div class="footer-col">
         <h5>Follow Us</h5>
         <div class="footer-social">
-          <a href="#"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram" width="14"></a>
-          <a href="#"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok" width="14"></a>
-          <a href="#"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi" width="14"></a>
+          <a href="#"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
+          <a href="#"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
+          <a href="#"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
         </div>
       </div>
     </div>
