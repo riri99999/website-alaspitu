@@ -117,7 +117,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
     <nav class="nav-menu">
       <a href="{{ url('/') }}" class="active">Beranda</a>
       <a href="{{ url('/tentang') }}">Tentang Kami</a>
-      <a href="#event">Event</a>
+      <a href="{{ url('/event') }}">Event</a>
       <a href="#blog">Blog</a>
     </nav>
     <a href="#" class="btn-akun"><img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16"> Akun</a>
@@ -258,7 +258,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <p>Ajak keluargamu dan teman-temanmu berkunjung ke Alas Pitu Baturraden hari ini!</p>
       <div class="footer-col">
         <h5>Beranda</h5>
-        <a href="#event">Event</a>
+        <a href="{{ url('/event') }}">Event</a>
         <a href="#">Contact</a>
       </div>
       <div class="footer-col">
