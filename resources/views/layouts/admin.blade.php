@@ -27,8 +27,7 @@
 
         <div class ="sidebar-brand">
             <div class="brand-logo">
-                {{-- Logo Alas Pitu akan dipasang di sini --}}
-                <span>AlasPitu</span>
+                <img src="{{ asset('images/logo.png') }}" alt="Logo Alas Pitu">
             </div>
         </div>
 

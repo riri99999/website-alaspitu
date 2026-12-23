@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Admin\AdminDashboardController;
 
 
 Route::get('/', function () {
@@ -47,10 +48,11 @@ Route::post('/admin/logout', [AdminLoginController::class, 'logout'])
     ->name('admin.logout');
 
 // Dashboard Admin
-Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard');
-})->middleware('auth:admin')->name('admin.dashboard');
+Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+    ->middleware('auth:admin')
+    ->name('admin.dashboard');
 
+    
 // Register Customer
 Route::get('/register', [RegisterController::class, 'showRegister'])
     ->name('register');
@@ -80,3 +82,4 @@ Route::post('/reset-password', [
     ForgotPasswordController::class,
     'resetPassword'
 ])->name('password.update');
+
