@@ -58,8 +58,11 @@
         </div>
 
         <div class="sales-chart-placeholder">
-            <i class="fa-solid fa-chart-line"></i>
-            <p>Grafik penjualan akan ditampilkan di sini.</p>
+            <canvas 
+            id="salesChart"
+            data-labels='@json($labelGrafik)'
+            data-values='@json($dataGrafik)'>
+        </canvas>
         </div>
 
     </section>
@@ -207,5 +210,11 @@
     </section>
 
 </div>
+
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ asset('js/admin/dashboard.js') }}"></script>
+@endpush
 
 @endsection

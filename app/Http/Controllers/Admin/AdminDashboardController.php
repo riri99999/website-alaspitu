@@ -7,6 +7,7 @@ use App\Models\Pesanan;
 use App\Models\Tiket;
 use App\Models\DetailPesanan;
 use App\Models\Pembayaran;
+use Carbon\Carbon;
 
 class AdminDashboardController extends Controller
 {
@@ -38,8 +39,41 @@ class AdminDashboardController extends Controller
 
         //Data Tiket
         $daftarTiket = Tiket::with('event')
+        ->where('status', 'aktif')
         ->latest()
         ->get();
+
+        $tanggalMulai = Carbon::today()->subDays(6);
+        $tanggalSelesai = Carbon::today();
+
+        $pendapatanHarian = Pembayaran::selectRaw(
+            'DATE(tanggal_verifikasi) as tanggal, SUM(jumlah) as total'
+        )
+
+        ->where('status', 'diterima')
+        ->whereNotNull('tanggal_verifikasi')
+        ->whereBetween('tanggal_verifikasi', [
+            $tanggalMulai->startOfDay(),
+            $tanggalSelesai->endOfDay()
+        ])
+        ->groupBy('tanggal')
+        ->pluck('total', 'tanggal');
+
+
+    $labelGrafik = collect(range(6, 0))->map(function ($hari) {
+    return Carbon::today()
+        ->subDays($hari)
+        ->locale('id')
+        ->translatedFormat('D');
+    });
+
+    $dataGrafik = collect(range(6, 0))->map(function ($hari) use ($pendapatanHarian) {
+    $tanggal = Carbon::today()
+        ->subDays($hari)
+        ->format('Y-m-d');
+
+    return (float) ($pendapatanHarian[$tanggal] ?? 0);
+    });
 
         return view('admin.dashboard', compact(
             'totalTiketTerjual',
@@ -47,7 +81,9 @@ class AdminDashboardController extends Controller
             'pesananMenunggu',
             'totalPesanan',
             'pesananTerbaru',
-            'daftarTiket'
+            'daftarTiket',
+            'labelGrafik',
+            'dataGrafik'
         ));
     }
 }
