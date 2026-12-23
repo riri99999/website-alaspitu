@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PesananController;
+use App\Http\Controllers\Admin\ProfilController;
 use App\Http\Controllers\Admin\TiketController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,11 @@ Route::prefix('admin')
         // Laporan Penjualan → admin.laporan.index, .unduh (CSV)
         Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('laporan/unduh', [LaporanController::class, 'unduh'])->name('laporan.unduh');
+
+        // Profil Admin → admin.profil.edit, .update, .sandi, .foto, .foto.update
+        Route::get('profil', [ProfilController::class, 'edit'])->name('profil.edit');
+        Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
+        Route::put('profil/kata-sandi', [ProfilController::class, 'updatePassword'])->name('profil.sandi');
+        Route::get('profil/foto', [ProfilController::class, 'foto'])->name('profil.foto');
+        Route::post('profil/foto', [ProfilController::class, 'updateFoto'])->name('profil.foto.update');
     });

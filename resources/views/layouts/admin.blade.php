@@ -67,14 +67,16 @@
                     <span class="lonceng" title="Notifikasi">
                         <x-admin.icon name="lonceng" :size="26" />
                     </span>
-                    <div class="profil">
-                        @if (file_exists(public_path('images/avatar-admin.png')))
+                    <a class="profil" href="{{ Route::has('admin.profil.edit') ? route('admin.profil.edit') : '#' }}" title="Profil Admin">
+                        @if ($admin?->foto && Route::has('admin.profil.foto'))
+                            <img class="profil__foto" src="{{ route('admin.profil.foto') }}?v={{ $admin->updated_at?->timestamp }}" alt="">
+                        @elseif (file_exists(public_path('images/avatar-admin.png')))
                             <img class="profil__foto" src="{{ asset('images/avatar-admin.png') }}" alt="">
                         @else
                             <span class="profil__inisial">{{ strtoupper(mb_substr($namaAdmin, 0, 1)) }}</span>
                         @endif
                         <span>{{ $namaAdmin }}</span>
-                    </div>
+                    </a>
                 </div>
             </header>
 
