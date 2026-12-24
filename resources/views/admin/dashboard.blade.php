@@ -58,7 +58,7 @@
         </div>
 
         <div class="sales-chart-placeholder">
-            <canvas 
+            <canvas
             id="salesChart"
             data-labels='@json($labelGrafik)'
             data-values='@json($dataGrafik)'>
@@ -186,9 +186,6 @@
                                 Rp {{ number_format($tiket->harga, 0, ',', '.') }}
                             </p>
 
-                            <small>
-                                Kuota: {{ number_format($tiket->kuota, 0, ',', '.') }}
-                            </small>
                         </div>
 
                         <span class="ticket-status {{ $tiket->status }}">

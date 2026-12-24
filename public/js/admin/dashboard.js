@@ -5,6 +5,7 @@ if (ctx) {
     const labels = JSON.parse(ctx.dataset.labels);
     const values = JSON.parse(ctx.dataset.values);
 
+
     // Plugin untuk membuat blok hijau di belakang grafik
     const verticalBands = {
         id: 'verticalBands',
