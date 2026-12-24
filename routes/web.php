@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\KelolaBerandaController;
 
 
 Route::get('/', function () {
@@ -52,7 +53,7 @@ Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
     ->middleware('auth:admin')
     ->name('admin.dashboard');
 
-    
+
 // Register Customer
 Route::get('/register', [RegisterController::class, 'showRegister'])
     ->name('register');
@@ -83,3 +84,27 @@ Route::post('/reset-password', [
     'resetPassword'
 ])->name('password.update');
 
+// Kelola Website
+Route::prefix('admin/kelola-beranda')
+    ->middleware('auth:admin')
+    ->name('admin.beranda.')
+    ->controller(KelolaBerandaController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+
+        // Halaman CMS
+        Route::get('/halaman/{page}', 'page')
+            ->name('page');
+
+        // Edit bagian halaman
+        Route::get('/halaman/{page}/{section}', 'edit')
+            ->name('edit');
+
+        // Simpan draft
+        Route::post('/halaman/{page}/{section}/draft', 'saveDraft')
+            ->name('draft');
+
+        // Publikasikan konten
+        Route::post('/halaman/{page}/{section}/publish', 'publish')
+            ->name('publish');
+    });

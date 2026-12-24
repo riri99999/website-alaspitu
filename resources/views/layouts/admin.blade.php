@@ -68,7 +68,7 @@
                         <i class="fa-solid fa-right-from-bracket"></i>
                         <span>Keluar</span>
                     </button>
-            </form>   
+            </form>
         </div>
     </aside>
 
@@ -78,7 +78,7 @@
         <header class="admin-header">
             <div class="header-greeting">
                 <h1>@yield('page-heading', 'Halo, Admin 👋')</h1>
-                <p>Selamat Datang di Dashboard admin Alas Pitu</p>
+                <p>@yield('page-subheading', 'Selamat Datang di Dashboard admin Alas Pitu')</p>
             </div>
 
             <div class="header-profile">

@@ -1,0 +1,659 @@
+
+/* =====================================
+   CMS KELOLA WEBSITE
+===================================== */
+
+.cms-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-bottom: 35px;
+    color: #303a33;
+}
+
+/* =====================================
+   NAVIGASI HALAMAN
+===================================== */
+
+.cms-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.cms-tabs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cms-tab {
+    min-width: 152px;
+    height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid #245f43;
+    border-radius: 30px;
+    color: #245f43;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.cms-tab:hover {
+    background: #edf5ef;
+}
+
+.cms-tab.active {
+    color: #fff;
+    background: #205f43;
+    border-color: #205f43;
+}
+
+.cms-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 10px;
+    background: #205f43;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+.cms-preview:hover,
+.cms-publish-button:hover {
+    background: #174c35;
+}
+
+/* =====================================
+   WORKSPACE
+===================================== */
+
+.cms-workspace {
+    display: grid;
+    grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
+    gap: 23px;
+    align-items: stretch;
+}
+
+/* =====================================
+   PANEL KIRI
+===================================== */
+
+.cms-sidebar,
+.cms-editor {
+    background: #fff;
+    border: 1px solid #e5eae6;
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: 0 7px 24px rgba(30, 70, 45, .07);
+}
+
+.cms-sidebar {
+    min-height: 700px;
+}
+
+.cms-panel-title {
+    min-height: 51px;
+    display: flex;
+    align-items: center;
+    padding: 0 26px;
+    background: #205f43;
+    color: #fff;
+}
+
+.cms-panel-title h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.cms-section-help {
+    padding: 21px 26px 17px;
+    color: #777f79;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* DAFTAR BAGIAN */
+
+.cms-section-list {
+    padding: 0 26px;
+}
+
+.cms-section-item {
+    min-height: 61px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1.3px solid #dce5de;
+    border-radius: 7px;
+    margin-bottom: 14px;
+    background: #fff;
+    transition: .2s ease;
+}
+
+.cms-section-item:hover {
+    border-color: #7fa18b;
+}
+
+.cms-section-item.active {
+    border-color: #286846;
+    background: #e2ecdf;
+}
+
+.cms-section-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    flex: 1;
+    min-width: 0;
+    text-decoration: none;
+    color: #28583e;
+}
+
+.cms-grip {
+    color: #66756b;
+    font-size: 15px;
+    cursor: grab;
+}
+
+.cms-section-link strong {
+    color: #315b43;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* TOGGLE SWITCH */
+
+.cms-toggle {
+    width: 39px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: #c8ceca;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    transition: .2s ease;
+}
+
+.cms-toggle span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: .2s ease;
+}
+
+.cms-toggle.on {
+    background: #205f43;
+    justify-content: flex-end;
+}
+
+.cms-empty-sections {
+    padding: 15px 0;
+    color: #8a938c;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* TAMBAH BAGIAN */
+
+.cms-add-section {
+    width: calc(100% - 52px);
+    margin: 34px 26px 22px;
+    height: 62px;
+    border: 1.5px dashed #527d63;
+    border-radius: 8px;
+    color: #286846;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    cursor: not-allowed;
+}
+
+.cms-add-section i {
+    font-size: 17px;
+}
+
+/* =====================================
+   PANEL KANAN / EDITOR
+===================================== */
+
+.cms-editor {
+    min-width: 0;
+    min-height: 700px;
+}
+
+.cms-editor-title {
+    min-height: 70px;
+    padding: 13px 27px;
+    background: #205f43;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cms-editor-title h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.cms-editor-title p {
+    margin: 0;
+    font-size: 11px;
+    color: rgba(255, 255, 255, .85);
+}
+
+.cms-editor-title > i {
+    font-size: 21px;
+    color: #fff;
+}
+
+/* FORM */
+
+.cms-editor-body {
+    padding: 25px 30px 0;
+}
+
+.cms-form-section {
+    margin-bottom: 10px;
+}
+
+.cms-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 19px;
+}
+
+.cms-field label {
+    color: #38433b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cms-field input:not([type="file"]),
+.cms-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d9dfda;
+    border-radius: 8px;
+    background: #fff;
+    color: #303a32;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: .2s ease;
+}
+
+.cms-field input:not([type="file"]) {
+    height: 56px;
+}
+
+.cms-field textarea {
+    min-height: 80px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.cms-field input:focus,
+.cms-field textarea:focus {
+    border-color: #286846;
+    box-shadow: 0 0 0 3px rgba(40, 104, 70, .08);
+}
+
+.cms-field input::placeholder,
+.cms-field textarea::placeholder {
+    color: #aab1ab;
+}
+
+/* UPLOAD GAMBAR */
+
+.cms-upload-box {
+    min-height: 70px;
+    padding: 12px 18px;
+    border: 1px solid #aebeb2;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.cms-upload-box:hover {
+    border-color: #286846;
+    background: #f8fbf8;
+}
+
+.cms-upload-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: #e4eee4;
+    color: #286846;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.cms-upload-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cms-upload-text strong {
+    color: #315b43;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cms-upload-text small {
+    color: #929992;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.cms-upload-box input[type="file"] {
+    display: none;
+}
+
+/* =====================================
+   TOMBOL AKSI
+===================================== */
+
+.cms-action-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 30px 25px;
+}
+
+.cms-action-row form {
+    margin: 0;
+}
+
+.cms-save-button,
+.cms-publish-button {
+    min-height: 43px;
+    padding: 0 17px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.cms-save-button {
+    border: 1px solid #8da895;
+    color: #286846;
+    background: #fff;
+}
+
+.cms-save-button:hover {
+    background: #edf5ef;
+}
+
+.cms-publish-button {
+    border: 1px solid #205f43;
+    color: #fff;
+    background: #205f43;
+}
+
+/* ALERT */
+
+.cms-alert {
+    margin: 18px 30px 0;
+    padding: 12px 15px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.cms-alert.success {
+    color: #24613c;
+    background: #e8f5eb;
+}
+
+.cms-alert.error {
+    color: #a33434;
+    background: #fff0f0;
+}
+
+/* EMPTY STATE */
+
+.cms-empty-editor {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    color: #879189;
+}
+
+.cms-empty-editor > i {
+    font-size: 38px;
+    margin-bottom: 16px;
+    color: #8ca795;
+}
+
+.cms-empty-editor h3 {
+    color: #315b43;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.cms-empty-editor p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1200px) {
+    .cms-workspace {
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .cms-tab {
+        min-width: 120px;
+    }
+
+    .cms-section-list {
+        padding: 0 17px;
+    }
+
+    .cms-section-help {
+        padding-left: 17px;
+        padding-right: 17px;
+    }
+
+    .cms-add-section {
+        width: calc(100% - 34px);
+        margin-left: 17px;
+        margin-right: 17px;
+    }
+}
+
+@media (max-width: 900px) {
+    .cms-navigation {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cms-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .cms-sidebar,
+    .cms-editor {
+        min-height: auto;
+    }
+
+    .cms-add-section {
+        margin-top: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .cms-container {
+        gap: 20px;
+    }
+
+    .cms-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .cms-tab {
+        min-width: 0;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+
+    .cms-preview {
+        align-self: flex-start;
+    }
+
+    .cms-editor-body {
+        padding: 20px 17px 0;
+    }
+
+    .cms-action-row {
+        padding: 12px 17px 20px;
+        flex-wrap: wrap;
+    }
+
+    .cms-editor-title {
+        padding: 13px 17px;
+    }
+
+    .cms-editor-title h3 {
+        font-size: 15px;
+    }
+
+    .cms-section-list {
+        padding: 0 17px;
+    }
+
+    .cms-section-help {
+        padding: 17px;
+    }
+}
+
+/* =====================================
+   PENYESUAIAN UKURAN FONT CMS
+===================================== */
+
+/* Navigasi halaman */
+.cms-tab {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.cms-preview {
+    font-size: 14px;
+}
+
+/* Panel kiri */
+.cms-panel-title h3 {
+    font-size: 18px;
+}
+
+.cms-section-help {
+    font-size: 13px;
+}
+
+.cms-section-link strong {
+    font-size: 14px;
+}
+
+.cms-grip {
+    font-size: 17px;
+}
+
+/* Panel kanan */
+.cms-editor-title h3 {
+    font-size: 19px;
+}
+
+.cms-editor-title p {
+    font-size: 13px;
+}
+
+/* Form */
+.cms-field label {
+    font-size: 14px;
+}
+
+.cms-field input:not([type="file"]),
+.cms-field textarea {
+    font-size: 14px;
+}
+
+.cms-field input::placeholder,
+.cms-field textarea::placeholder {
+    font-size: 13px;
+}
+
+/* Upload gambar */
+.cms-upload-text strong {
+    font-size: 14px;
+}
+
+.cms-upload-text small {
+    font-size: 12px;
+}
+
+/* Tombol */
+.cms-save-button,
+.cms-publish-button {
+    font-size: 13px;
+}
+
+.cms-add-section {
+    font-size: 14px;
+}
+
+/* Notifikasi */
+.cms-alert {
+    font-size: 13px;
+}
