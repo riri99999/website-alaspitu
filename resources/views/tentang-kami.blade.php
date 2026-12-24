@@ -103,10 +103,13 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
     <nav class="nav-menu">
       <a href="{{ url('/') }}">Beranda</a>
       <a href="{{ url('/tentang') }}" class="active">Tentang Kami</a>
-      <a href="{{ url('/') }}#event">Event</a>
-      <a href="#blog">Blog</a>
+      <a href="{{ url('/event') }}#jadwal">Jadwal Show</a>
+      <a href="{{ url('/event') }}#tiket">Tiket</a>
     </nav>
-    <a href="#" class="btn-akun"><img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16"> Akun</a>
+    <a href="{{ auth()->check() ? url('/dashboard') : url('/login') }}" class="btn-akun">
+      <img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16">
+      {{ auth()->user()->nama ?? 'Akun' }}
+    </a>
   </div>
 </header>
 
