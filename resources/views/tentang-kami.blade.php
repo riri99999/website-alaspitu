@@ -208,12 +208,12 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <p>Ajak keluargamu dan teman-temanmu berkunjung ke Alas Pitu Baturraden hari ini!</p>
       <div class="footer-col">
         <h5>Beranda</h5>
-        <a href="{{ url('/') }}#event">Event</a>
+        <a href="{{ url('/event') }}">Event</a>
         <a href="#">Contact</a>
       </div>
       <div class="footer-col">
         <h5>Tentang Kami</h5>
-        <a href="#blog">Blog</a>
+        <a href="{{ url('/tentang') }}">Tentang Alas Pitu</a>
       </div>
       <div class="footer-col">
         <h5>Follow Us</h5>
