@@ -28,6 +28,7 @@ a{text-decoration:none;color:inherit}
 .nav-menu{display:flex;gap:8px;background:#f3f0e6;padding:10px 20px;border-radius:999px}
 .nav-menu a{font-size:12px;padding:8px 22px;border-radius:999px}
 .nav-menu a.active{background:var(--yellow);font-weight:600}
+.btn-akun .avatar{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .btn-akun{display:flex;align-items:center;gap:10px;background:var(--yellow);padding:12px 24px;border-radius:999px;font-size:12px;font-weight:600}
 
 /* Hero */
@@ -117,10 +118,17 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
     <nav class="nav-menu">
       <a href="{{ url('/') }}" class="active">Beranda</a>
       <a href="{{ url('/tentang') }}">Tentang Kami</a>
-      <a href="{{ url('/event') }}">Event</a>
-      <a href="#blog">Blog</a>
+      <a href="{{ url('/event') }}#jadwal">Jadwal Show</a>
+      <a href="{{ url('/event') }}#tiket">Tiket</a>
     </nav>
-    <a href="#" class="btn-akun"><img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16"> Akun</a>
+    @auth
+      <a href="{{ url('/dashboard') }}" class="btn-akun">
+        <img class="avatar" src="{{ asset('images/avatar-user.jpg') }}" alt="">
+        {{ auth()->user()->nama ?? 'Akun' }}
+      </a>
+    @else
+      <a href="{{ url('/login') }}" class="btn-akun"><img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16"> Akun</a>
+    @endauth
   </div>
 </header>
 
@@ -263,7 +271,6 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       </div>
       <div class="footer-col">
         <h5><a href="{{ url('/tentang') }}">Tentang Kami</a></h5>
-        <a href="#blog">Blog</a>
       </div>
       <div class="footer-col">
         <h5>Follow Us</h5>
