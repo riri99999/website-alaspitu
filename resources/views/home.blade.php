@@ -28,7 +28,6 @@ a{text-decoration:none;color:inherit}
 .nav-menu{display:flex;gap:8px;background:#f3f0e6;padding:10px 20px;border-radius:999px}
 .nav-menu a{font-size:12px;padding:8px 22px;border-radius:999px}
 .nav-menu a.active{background:var(--yellow);font-weight:600}
-.btn-akun .avatar{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .btn-akun{display:flex;align-items:center;gap:10px;background:var(--yellow);padding:12px 24px;border-radius:999px;font-size:12px;font-weight:600}
 
 /* Hero */
@@ -123,7 +122,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
     </nav>
     @auth
       <a href="{{ url('/dashboard') }}" class="btn-akun">
-        <img class="avatar" src="{{ asset('images/avatar-user.jpg') }}" alt="">
+        <img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16">
         {{ auth()->user()->nama ?? 'Akun' }}
       </a>
     @else
@@ -265,7 +264,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <a href="{{ url('/') }}" class="footer-logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
       <p>Ajak keluargamu dan teman-temanmu berkunjung ke Alas Pitu Baturraden hari ini!</p>
       <div class="footer-col">
-        <h5>Beranda</h5>
+        <h5><a href="{{ url('/') }}">Beranda</a></h5>
         <a href="{{ url('/event') }}">Event</a>
         <a href="#">Contact</a>
       </div>
