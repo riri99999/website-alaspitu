@@ -21,6 +21,7 @@
         ['label' => 'Dashboard',          'ikon' => 'dashboard',  'route' => 'admin.dashboard',     'aktif' => 'admin.dashboard'],
         ['label' => 'Kelola Tiket',       'ikon' => 'tiket',      'route' => 'admin.tiket.index',   'aktif' => 'admin.tiket.*'],
         ['label' => 'Konfirmasi Pesanan', 'ikon' => 'konfirmasi', 'route' => 'admin.pesanan.index', 'aktif' => 'admin.pesanan.*'],
+        ['label' => 'Riwayat Pesanan',    'ikon' => 'riwayat',    'route' => 'admin.riwayat.index', 'aktif' => 'admin.riwayat.*'],
         ['label' => 'Laporan Penjualan',  'ikon' => 'laporan',    'route' => 'admin.laporan.index', 'aktif' => 'admin.laporan.*'],
     ];
 @endphp

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PesananController;
 use App\Http\Controllers\Admin\ProfilController;
+use App\Http\Controllers\Admin\RiwayatController;
 use App\Http\Controllers\Admin\TiketController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,9 @@ Route::prefix('admin')
         Route::patch('pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi'])->name('pesanan.konfirmasi');
         Route::patch('pesanan/{pesanan}/tolak', [PesananController::class, 'tolak'])->name('pesanan.tolak');
         Route::get('pesanan/{pesanan}/bukti', [PesananController::class, 'bukti'])->name('pesanan.bukti');
+
+        // Riwayat Pesanan (pesanan yang sudah selesai diproses)
+        Route::get('riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
 
         // Laporan Penjualan → admin.laporan.index, .unduh (CSV)
         Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
