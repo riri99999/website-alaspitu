@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BerandaKonten;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class KelolaBerandaController extends Controller
 {
@@ -23,6 +25,12 @@ class KelolaBerandaController extends Controller
             'wahana-unggulan' => 'Wahana Unggulan',
             'kontak-peta' => 'Kontak & Peta',
         ],
+        'tentang-kami' => [
+            'mengenal-lebih-dekat' => 'Mengenal Lebih Dekat',
+            'visi-misi' => 'Visi dan Misi',
+            'cerita-mereka' => 'Cerita Mereka',
+            'kontak-peta' => 'Kontak & Peta',
+        ],
     ];
 
     public function index()
@@ -30,11 +38,37 @@ class KelolaBerandaController extends Controller
         return redirect()->route('admin.beranda.page', 'beranda');
     }
 
+    private function getSections($page)
+    {
+        $sections = $this->sections[$page] ?? [];
+
+        $customSections = BerandaKonten::where('page_slug', $page)
+        ->where('is_custom', true)
+        ->where('is_deleted', false)
+        ->orderBy('sort_order')
+        ->get();
+
+        foreach ($customSections as $section) {
+            $sections[$section->section] = $section->section_label;
+        }
+
+        $deletedSections = BerandaKonten::where('page_slug', $page)
+            ->where('is_deleted', true)
+            ->pluck('section')
+            ->toArray();
+
+        foreach ($deletedSections as $deletedSection) {
+            unset($sections[$deletedSection]);
+        }
+
+        return $sections;
+    }
+
     public function page($page)
     {
         abort_unless(array_key_exists($page, $this->pages), 404);
 
-        $sections = $this->sections[$page] ?? [];
+        $sections = $this->getSections($page);
         $selectedSection = array_key_first($sections);
 
         return $this->renderPage($page, $selectedSection);
@@ -44,7 +78,7 @@ class KelolaBerandaController extends Controller
     {
         abort_unless(
             array_key_exists($page, $this->pages) &&
-            array_key_exists($section, $this->sections[$page] ?? []),
+            array_key_exists($section, $this->getSections($page)),
             404
         );
 
@@ -52,75 +86,186 @@ class KelolaBerandaController extends Controller
     }
 
     private function renderPage($page, $selectedSection)
-{
-    $sections = $this->sections[$page] ?? [];
+    {
+        $defaultSections = $this->sections[$page] ?? [];
 
-    foreach ($sections as $key => $label) {
+        foreach ($defaultSections as $key => $label) {
         BerandaKonten::firstOrCreate(
             [
                 'section' => $key,
                 'page_slug' => $page,
             ],
             [
-                'sort_order' => array_search($key, array_keys($sections)),
+                'section_label' => $label,
+                'is_custom' => false,
+                'sort_order' => array_search($key, array_keys($defaultSections)),
                 'is_visible' => true,
+                'is_deleted' => false,
             ]
         );
     }
 
-    $kontens = BerandaKonten::where('page_slug', $page)
-        ->orderBy('sort_order')
-        ->get()
-        ->keyBy('section');
+        $sections = $this->getSections($page);
 
-    $selectedKonten = $selectedSection
-        ? $kontens->get($selectedSection)
-        : null;
+        $kontens = BerandaKonten::where('page_slug', $page)
+            ->orderBy('sort_order')
+            ->get()
+            ->keyBy('section');
 
-    return view('admin.kelola-beranda.index', [
-        'pages' => $this->pages,
-        'activePage' => $page,
-        'sections' => $sections,
-        'kontens' => $kontens,
-        'selectedSection' => $selectedSection,
-        'selectedKonten' => $selectedKonten,
-        'selectedLabel' => $sections[$selectedSection] ?? 'Bagian Halaman',
-    ]);
-}
+        $selectedKonten = $selectedSection
+            ? $kontens->get($selectedSection)
+            : null;
 
-    public function saveDraft(Request $request, $page, $section)
+        return view('admin.kelola-beranda.index', [
+            'pages' => $this->pages,
+            'activePage' => $page,
+            'sections' => $sections,
+            'kontens' => $kontens,
+            'selectedSection' => $selectedSection,
+            'selectedKonten' => $selectedKonten,
+            'selectedLabel' => $sections[$selectedSection] ?? 'Bagian Halaman',
+        ]);
+    }
+
+
+    public function storeSection(Request $request, $page)
     {
-        abort_unless(
-            array_key_exists($page, $this->pages) &&
-            array_key_exists($section, $this->sections[$page] ?? []),
-            404
-        );
+        abort_unless(array_key_exists($page, $this->pages), 404);
 
         $validated = $request->validate([
-            'content' => ['required', 'array'],
+            'section_label' => ['required', 'string', 'max:100'],
+            'section_type' => [
+                'required',
+                'string',
+                'in:hero,about,gallery,wahana,faq,cta,content'
+            ],
         ]);
 
-        $konten = BerandaKonten::firstOrCreate(
-            [
-                'section' => $section,
-                'page_slug' => $page,
-            ]
-        );
+        $slug = Str::slug($validated['section_label']);
 
-        $konten->update([
-            'draft_content' => $validated['content'],
+        if (!$slug) {
+            return back()->withErrors([
+                'section_label' => 'Nama bagian tidak valid.',
+            ]);
+        }
+
+        $existingSections = $this->getSections($page);
+
+        if (array_key_exists($slug, $existingSections)) {
+            return back()->withErrors([
+                'section_label' => 'Nama bagian tersebut sudah digunakan.',
+            ]);
+        }
+
+        $lastOrder = BerandaKonten::where('page_slug', $page)
+            ->max('sort_order') ?? -1;
+
+        BerandaKonten::create([
+            'section' => $slug,
+            'section_label' => $validated['section_label'],
+            'section_type' => $validated['section_type'],
+            'is_custom' => true,
+            'page_slug' => $page,
+            'sort_order' => $lastOrder + 1,
+            'is_visible' => true,
         ]);
 
         return redirect()
-            ->route('admin.beranda.edit', [$page, $section])
-            ->with('success', 'Draft berhasil disimpan.');
+            ->route('admin.beranda.edit', [$page, $slug])
+            ->with('success', 'Bagian baru berhasil ditambahkan.');
     }
+
+
+
+public function saveDraft(Request $request, $page, $section)
+{
+    abort_unless(
+        array_key_exists($page, $this->pages) &&
+        array_key_exists($section, $this->getSections($page)),
+        404
+    );
+
+    // Validasi data teks dan gambar.
+    $validated = $request->validate([
+        'content' => ['required', 'array'],
+
+        'hero_image' => [
+            'nullable',
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'max:5120',
+        ],
+
+        'section_image' => [
+            'nullable',
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'max:5120',
+        ],
+
+        'gallery_images' => ['nullable', 'array'],
+        'gallery_images.*' => [
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'max:5120',
+        ],
+    ]);
+
+    $konten = BerandaKonten::where('section', $section)
+        ->where('page_slug', $page)
+        ->firstOrFail();
+
+    // Ambil data draft sebelumnya.
+    // Jika belum ada draft, gunakan konten yang sudah diterbitkan.
+    $content = array_merge(
+        $konten->published_content ?? [],
+        $konten->draft_content ?? [],
+        $validated['content']
+    );
+
+    // Upload gambar Hero bawaan.
+    if ($request->hasFile('hero_image')) {
+        $content['hero_image'] = $request->file('hero_image')
+            ->store("beranda-sections/{$page}/{$section}", 'public');
+    }
+
+    // Upload gambar untuk template custom dan bagian lainnya.
+    if ($request->hasFile('section_image')) {
+        $content['image'] = $request->file('section_image')
+            ->store("beranda-sections/{$page}/{$section}", 'public');
+    }
+
+    // Upload beberapa gambar Galeri.
+    // Jika tidak ada upload baru, gambar sebelumnya tetap dipertahankan.
+    if ($request->hasFile('gallery_images')) {
+        $galleryPaths = [];
+
+        foreach ($request->file('gallery_images') as $image) {
+            $galleryPaths[] = $image->store(
+                "beranda-sections/{$page}/{$section}/gallery",
+                'public'
+            );
+        }
+
+        $content['gallery_images'] = $galleryPaths;
+    }
+
+    // Simpan seluruh konten sebagai draft.
+    $konten->update([
+        'draft_content' => $content,
+    ]);
+
+    return redirect()
+        ->route('admin.beranda.edit', [$page, $section])
+        ->with('success', 'Draft berhasil disimpan.');
+    }
+
 
     public function publish($page, $section)
     {
         abort_unless(
             array_key_exists($page, $this->pages) &&
-            array_key_exists($section, $this->sections[$page] ?? []),
+            array_key_exists($section, $this->getSections($page)),
             404
         );
 
@@ -147,22 +292,53 @@ class KelolaBerandaController extends Controller
 
     public function toggleVisibility($page, $section)
     {
-    abort_unless(
-        array_key_exists($page, $this->pages) &&
-        array_key_exists($section, $this->sections[$page] ?? []),
-        404
-    );
+        abort_unless(
+            array_key_exists($page, $this->pages) &&
+            array_key_exists($section, $this->getSections($page)),
+            404
+        );
 
-    $konten = BerandaKonten::where('section', $section)
-        ->where('page_slug', $page)
-        ->firstOrFail();
+        $konten = BerandaKonten::where('section', $section)
+            ->where('page_slug', $page)
+            ->firstOrFail();
 
-    $konten->update([
-        'is_visible' => !$konten->is_visible,
-    ]);
+        $konten->update([
+            'is_visible' => !$konten->is_visible,
+        ]);
 
-    return redirect()
-        ->route('admin.beranda.edit', [$page, $section])
-        ->with('success', 'Status tampilan bagian berhasil diperbarui.');
+        return redirect()
+            ->route('admin.beranda.edit', [$page, $section])
+            ->with('success', 'Status tampilan bagian berhasil diperbarui.');
+    }
+
+    public function deleteSection($page, $section)
+    {
+        abort_unless(
+            array_key_exists($page, $this->pages) &&
+            array_key_exists($section, $this->getSections($page)),
+            404
+        );
+
+        $konten = BerandaKonten::where('section', $section)
+            ->where('page_slug', $page)
+            ->firstOrFail();
+
+        $konten->update([
+            'is_deleted' => true,
+            'is_visible' => false,
+        ]);
+
+        $remainingSections = $this->getSections($page);
+        $nextSection = array_key_first($remainingSections);
+
+        if ($nextSection) {
+            return redirect()
+                ->route('admin.beranda.edit', [$page, $nextSection])
+                ->with('success', 'Bagian berhasil dihapus.');
+        }
+
+        return redirect()
+            ->route('admin.beranda.page', $page)
+            ->with('success', 'Bagian berhasil dihapus.');
     }
 }

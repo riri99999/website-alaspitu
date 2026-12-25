@@ -53,11 +53,11 @@
                     <span>Laporan Penjualan</span>
             </a>
 
-            <a href="#" class="sidebar-menu">
-                    <i class="fa-regular fa-pen-to-square"></i>
-                    <span>Kelola Website</span>
+            <a href="{{ route('admin.beranda.index') }}"
+                class="sidebar-menu {{ request()->routeIs('admin.beranda.*') ? 'active' : '' }}">
+                <i class="fa-regular fa-pen-to-square"></i>
+                <span>Kelola Website</span>
             </a>
-
         </nav>
 
         <div class="sidebar-footer">

@@ -96,6 +96,9 @@ Route::prefix('admin/kelola-beranda')
         Route::get('/halaman/{page}', 'page')
             ->name('page');
 
+        Route::post('/halaman/{page}/bagian', 'storeSection')
+            ->name('section.store');
+
         // Edit bagian halaman
         Route::get('/halaman/{page}/{section}', 'edit')
             ->name('edit');
@@ -111,5 +114,8 @@ Route::prefix('admin/kelola-beranda')
         // Tampilkan / sembunyikan bagian
         Route::post('/halaman/{page}/{section}/visibility', 'toggleVisibility')
             ->name('visibility');
+
+        Route::delete('/halaman/{page}/{section}/hapus', 'deleteSection')
+            ->name('section.delete');
     });
 
