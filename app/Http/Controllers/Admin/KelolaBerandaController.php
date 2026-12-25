@@ -235,10 +235,10 @@ public function saveDraft(Request $request, $page, $section)
             ->store("beranda-sections/{$page}/{$section}", 'public');
     }
 
+
     // Upload beberapa gambar Galeri.
-    // Jika tidak ada upload baru, gambar sebelumnya tetap dipertahankan.
     if ($request->hasFile('gallery_images')) {
-        $galleryPaths = [];
+        $galleryPaths = $content['gallery_images'] ?? [];
 
         foreach ($request->file('gallery_images') as $image) {
             $galleryPaths[] = $image->store(
@@ -290,6 +290,47 @@ public function saveDraft(Request $request, $page, $section)
             ->with('success', 'Konten berhasil diterbitkan.');
     }
 
+    public function deleteGalleryImage($page, $section, $image)
+    {
+        abort_unless(
+            array_key_exists($page, $this->pages) &&
+            array_key_exists($section, $this->getSections($page)),
+            404
+        );
+
+        $konten = BerandaKonten::where('section', $section)
+            ->where('page_slug', $page)
+            ->firstOrFail();
+
+        $content = $konten->draft_content
+            ?? $konten->published_content
+            ?? [];
+
+        $galleryImages = $content['gallery_images'] ?? [];
+
+        // Cari foto berdasarkan nama file.
+        $matchedImage = collect($galleryImages)->first(
+            fn ($path) => basename($path) === $image
+        );
+
+        abort_unless($matchedImage, 404);
+
+        // Hapus foto dari daftar draft.
+        $content['gallery_images'] = array_values(
+            array_filter(
+                $galleryImages,
+                fn ($path) => $path !== $matchedImage
+            )
+        );
+
+        $konten->update([
+            'draft_content' => $content,
+        ]);
+
+        return redirect()
+            ->route('admin.beranda.edit', [$page, $section])
+            ->with('success', 'Foto galeri berhasil dihapus dari draft.');
+    }
     public function toggleVisibility($page, $section)
     {
         abort_unless(

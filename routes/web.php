@@ -111,6 +111,10 @@ Route::prefix('admin/kelola-beranda')
         Route::post('/halaman/{page}/{section}/publish', 'publish')
             ->name('publish');
 
+            // Hapus foto galeri
+        Route::delete('/halaman/{page}/{section}/gallery/{image}', 'deleteGalleryImage')
+            ->name('gallery.delete');
+            
         // Tampilkan / sembunyikan bagian
         Route::post('/halaman/{page}/{section}/visibility', 'toggleVisibility')
             ->name('visibility');

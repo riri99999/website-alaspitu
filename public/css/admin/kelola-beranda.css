@@ -995,3 +995,323 @@
     background: #fff0f0;
     color: #c62828;
 }
+
+
+/* =====================================
+   CMS - UPLOAD FOTO GALERI
+===================================== */
+
+.gallery-upload-field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.gallery-upload-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #34483a;
+}
+
+.gallery-upload-area {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Sembunyikan input bawaan browser */
+
+.gallery-file-input {
+    display: none;
+}
+
+/* AREA DRAG & DROP */
+
+.gallery-dropzone {
+    min-height: 220px;
+    padding: 30px 20px;
+    border: 2px dashed #b7cfbd;
+    border-radius: 14px;
+    background: #f7faf7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.gallery-dropzone:hover {
+    border-color: #28734d;
+    background: #eff7f0;
+}
+
+.gallery-upload-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: #e5f1e7;
+    color: #28734d;
+    font-size: 25px;
+}
+
+.gallery-dropzone h4 {
+    margin: 0 0 8px;
+    color: #294b36;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.gallery-dropzone p {
+    margin: 0 0 8px;
+    color: #718076;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.gallery-dropzone p span {
+    color: #28734d;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.gallery-dropzone small {
+    color: #929e95;
+    font-size: 11px;
+}
+
+/* PREVIEW FOTO */
+
+.gallery-preview-wrapper {
+    padding: 18px;
+    border: 1px solid #e1eae2;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.gallery-preview-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.gallery-preview-heading strong {
+    color: #294b36;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.gallery-preview-heading span {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #eaf4ec;
+    color: #28734d;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.gallery-preview-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gallery-preview-item {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1px solid #e5ebe6;
+    background: #f5f8f5;
+}
+
+.gallery-preview-item img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.gallery-preview-name {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    padding: 22px 8px 8px;
+    background: linear-gradient(transparent, rgba(0,0,0,.65));
+    color: #ffffff;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .gallery-dropzone {
+        min-height: 190px;
+        padding: 22px 14px;
+    }
+
+    .gallery-preview-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.gallery-dropzone.drag-active {
+    border-color: #28734d;
+    background: #eaf4ec;
+    transform: scale(1.01);
+}
+
+/* TOMBOL HAPUS FOTO GALERI */
+
+.gallery-remove-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(220, 65, 65, 0.95);
+    color: #fff;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 2;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.gallery-remove-button:hover {
+    background: #bd3030;
+    transform: scale(1.08);
+}
+
+/* =====================================
+   CMS - SINGLE IMAGE UPLOAD
+===================================== */
+
+.cms-image-input {
+    display: none;
+}
+
+.cms-single-dropzone {
+    min-height: 200px;
+    padding: 28px 20px;
+    border: 2px dashed #b7cfbd;
+    border-radius: 14px;
+    background: #f7faf7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s ease;
+}
+
+.cms-single-dropzone:hover,
+.cms-single-dropzone.drag-active {
+    border-color: #28734d;
+    background: #eff7f0;
+}
+
+.cms-single-dropzone .cms-upload-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: #e5f1e7;
+    color: #28734d;
+    font-size: 25px;
+}
+
+.cms-single-dropzone strong {
+    color: #294b36;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.cms-single-dropzone p {
+    margin: 0 0 8px;
+    color: #718076;
+    font-size: 13px;
+}
+
+.cms-single-dropzone p span {
+    color: #28734d;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.cms-single-dropzone small {
+    color: #929e95;
+    font-size: 11px;
+}
+
+/* PREVIEW */
+
+.cms-single-preview {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid #e1eae2;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.cms-single-preview-image {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    height: 200px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f5f8f5;
+}
+
+.cms-single-preview-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cms-single-preview .cms-image-filename {
+    display: block;
+    margin-top: 10px;
+    color: #526257;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.cms-single-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(220, 65, 65, .95);
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.cms-single-remove:hover {
+    background: #bd3030;
+}
