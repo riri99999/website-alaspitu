@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('judul', 'Laporan Penjualan')
-@section('subjudul', 'Pantau hasil penjualan tiket berdasarkan periode')
+@section('subjudul', 'Laporan penjualan tiket alas pitu dan pendapatan')
 
 @php
     $rupiah = fn ($angka) => 'Rp ' . number_format((int) $angka, 0, ',', '.');
@@ -56,12 +56,9 @@
 
 @section('konten')
     {{-- ================= Kartu statistik ================= --}}
-    <section class="statistik" aria-label="Ringkasan penjualan">
-        <x-admin.stat-card label="Total Penjualan" class="stat-card--rupiah"
-                           :angka="'Rp ' . $ringkas($statistik['pendapatan'])"
-                           :title="$rupiah($statistik['pendapatan'])" />
-        <x-admin.stat-card label="Total Pengunjung" :angka="$statistik['pengunjung']" />
+    <section class="statistik statistik--laporan" aria-label="Ringkasan penjualan">
         <x-admin.stat-card label="Total Tiket Terjual" :angka="$statistik['tiket_terjual']" />
+        <x-admin.stat-card label="Total Pendapatan" ikon="uang" :angka="$rupiah($statistik['pendapatan'])" />
     </section>
 
     {{-- ================= Filter ================= --}}
@@ -101,96 +98,52 @@
         </div>
     </form>
 
-    <div class="laporan-grid">
-        {{-- ================= Grafik penjualan per hari ================= --}}
-        <section class="panel panel--laporan grafik" aria-labelledby="judul-grafik">
-            <h2 class="panel__judul" id="judul-grafik">Grafik Penjualan</h2>
+    {{-- ================= Grafik penjualan per hari ================= --}}
+    <section class="panel panel--laporan grafik" aria-labelledby="judul-grafik">
+        <h2 class="panel__judul" id="judul-grafik">Laporan Penjualan</h2>
 
-            <div class="grafik__isi">
-                <div class="grafik__sumbu" aria-hidden="true">
+        <div class="grafik__isi">
+            <div class="grafik__sumbu" aria-hidden="true">
+                @if ($skala > 0)
+                    <span>{{ $ringkas($skala) }}</span>
+                    <span>{{ $ringkas(intdiv($skala, 2)) }}</span>
+                    <span>0</span>
+                @endif
+            </div>
+
+            <div class="grafik__area">
+                <div class="grafik__plot">
+                    @foreach ($grafik as $hari)
+                        <div class="grafik__kolom" tabindex="0"
+                             aria-label="{{ $hari['nama'] }}: {{ $rupiah($hari['total']) }}">
+                            <span class="grafik__batang" style="height: {{ $tinggi($hari['total']) }}%"></span>
+                            @if ($skala > 0)
+                                <span class="grafik__titik" style="bottom: {{ $tinggi($hari['total']) }}%"></span>
+                            @endif
+                            <span class="grafik__tip" role="tooltip">
+                                {{ $hari['nama'] }}
+                                <strong>{{ $rupiah($hari['total']) }}</strong>
+                            </span>
+                        </div>
+                    @endforeach
+
                     @if ($skala > 0)
-                        <span>{{ $ringkas($skala) }}</span>
-                        <span>{{ $ringkas(intdiv($skala, 2)) }}</span>
-                        <span>0</span>
+                        <svg class="grafik__garis" viewBox="0 0 700 200" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="{{ $garis }}" />
+                        </svg>
+                    @else
+                        <p class="grafik__kosong">Belum ada penjualan di periode ini</p>
                     @endif
                 </div>
 
-                <div class="grafik__area">
-                    <div class="grafik__plot">
-                        @foreach ($grafik as $hari)
-                            <div class="grafik__kolom" tabindex="0"
-                                 aria-label="{{ $hari['nama'] }}: {{ $rupiah($hari['total']) }}">
-                                <span class="grafik__batang" style="height: {{ $tinggi($hari['total']) }}%"></span>
-                                @if ($skala > 0)
-                                    <span class="grafik__titik" style="bottom: {{ $tinggi($hari['total']) }}%"></span>
-                                @endif
-                                <span class="grafik__tip" role="tooltip">
-                                    {{ $hari['nama'] }}
-                                    <strong>{{ $rupiah($hari['total']) }}</strong>
-                                </span>
-                            </div>
-                        @endforeach
-
-                        @if ($skala > 0)
-                            <svg class="grafik__garis" viewBox="0 0 700 200" preserveAspectRatio="none" aria-hidden="true">
-                                <path d="{{ $garis }}" />
-                            </svg>
-                        @else
-                            <p class="grafik__kosong">Belum ada penjualan di periode ini</p>
-                        @endif
-                    </div>
-
-                    <div class="grafik__hari" aria-hidden="true">
-                        @foreach ($grafik as $hari)
-                            <span>{{ $hari['singkat'] }}</span>
-                        @endforeach
-                    </div>
+                <div class="grafik__hari" aria-hidden="true">
+                    @foreach ($grafik as $hari)
+                        <span>{{ $hari['singkat'] }}</span>
+                    @endforeach
                 </div>
             </div>
-        </section>
-
-        {{-- ================= Penjualan tiket vs kapasitas ================= --}}
-        <section class="panel panel--laporan kapasitas" aria-labelledby="judul-kapasitas">
-            <h2 class="panel__judul" id="judul-kapasitas">Penjualan Tiket</h2>
-
-            <div class="kapasitas__isi">
-                <div class="donat" role="img"
-                     aria-label="{{ $kapasitas['persen'] }}% terjual: {{ number_format($kapasitas['terjual'], 0, ',', '.') }} dari {{ number_format($kapasitas['total'], 0, ',', '.') }} tiket">
-                    <svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true">
-                        <circle class="donat__jalur" cx="100" cy="100" r="78" />
-                        @if ($kapasitas['persen'] > 0)
-                            <circle class="donat__isi" cx="100" cy="100" r="78" pathLength="100"
-                                    stroke-dasharray="{{ $kapasitas['persen'] }} 100" />
-                        @endif
-                    </svg>
-                    <span class="donat__teks">
-                        {{-- Terjual sedikit sekali (dibulatkan 0%) tetap terlihat "ada" --}}
-                        <strong>{{ $kapasitas['persen'] === 0 && $kapasitas['terjual'] > 0 ? '<1' : $kapasitas['persen'] }}%</strong>
-                        <span>Terjual</span>
-                    </span>
-                </div>
-
-                <ul class="legenda">
-                    <li>
-                        <span class="legenda__titik legenda__titik--terjual" aria-hidden="true"></span>
-                        <span>Terjual <strong>{{ number_format($kapasitas['terjual'], 0, ',', '.') }}</strong></span>
-                    </li>
-                    <li>
-                        <span class="legenda__titik legenda__titik--sisa" aria-hidden="true"></span>
-                        <span>Tersisa <strong>{{ number_format($kapasitas['tersisa'], 0, ',', '.') }}</strong></span>
-                    </li>
-                </ul>
-            </div>
-
-            <div class="kapasitas__total">
-                <x-admin.icon name="tiket" :size="24" />
-                <span>
-                    <span class="kapasitas__label">Total Kapasitas</span>
-                    <strong>{{ number_format($kapasitas['total'], 0, ',', '.') }}</strong>
-                </span>
-            </div>
-        </section>
-    </div>
+        </div>
+    </section>
 
     {{-- ================= Tabel rincian ================= --}}
     <section class="panel panel--laporan rincian-laporan" aria-label="Rincian penjualan">
