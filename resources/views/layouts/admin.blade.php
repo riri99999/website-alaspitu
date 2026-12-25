@@ -65,9 +65,6 @@
                     <p class="topbar__sub">@yield('subjudul')</p>
                 </div>
                 <div class="topbar__kanan">
-                    <span class="lonceng" title="Notifikasi">
-                        <x-admin.icon name="lonceng" :size="26" />
-                    </span>
                     <a class="profil" href="{{ Route::has('admin.profil.edit') ? route('admin.profil.edit') : '#' }}" title="Profil Admin">
                         @if ($admin?->foto && Route::has('admin.profil.foto'))
                             <img class="profil__foto" src="{{ route('admin.profil.foto') }}?v={{ $admin->updated_at?->timestamp }}" alt="">

@@ -161,27 +161,6 @@ a { color: inherit; }
     gap: 12px;
 }
 
-.lonceng {
-    position: relative;
-    display: inline-flex;
-    width: 29px;
-    height: 29px;
-    align-items: center;
-    justify-content: center;
-    color: var(--teks);
-}
-
-.lonceng::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #f2c94c;
-}
-
 .profil {
     display: flex;
     align-items: center;
