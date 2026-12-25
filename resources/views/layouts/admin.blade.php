@@ -91,7 +91,7 @@
             <span class="popup__ikon">
                 <x-admin.icon :name="session('error') ? 'gagal' : 'sukses'" :size="60" />
             </span>
-            <p class="popup__judul">{{ session('error') ? 'GAGAL' : 'SUCCESS' }}</p>
+            <p class="popup__judul">{{ session('error') ? 'GAGAL' : session('judul_popup', 'SUCCESS') }}</p>
             <p class="popup__pesan">{{ session('error') ?? session('success') }}</p>
         </div>
     </div>

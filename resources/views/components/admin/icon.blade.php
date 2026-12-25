@@ -71,6 +71,21 @@
         </svg>
         @break
 
+    @case('stopwatch')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <circle cx="12" cy="13.5" r="7.5"/>
+            <path d="M12 9.5v4M9.5 2.8h5"/>
+        </svg>
+        @break
+
+    @case('papan-centang')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <path d="M8.5 4H7a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3h-1.5"/>
+            <rect x="8.5" y="2.5" width="7" height="3.5" rx="1.4"/>
+            <path d="m8.8 13.2 2.2 2.2 4.4-4.6"/>
+        </svg>
+        @break
+
     @case('tambah-lingkaran')
         <svg {{ $atribut }}>
             <circle cx="12" cy="12" r="11" fill="#fff"/>
