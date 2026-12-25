@@ -26,9 +26,9 @@
 @section('konten')
     {{-- ================= Kartu statistik ================= --}}
     <section class="statistik" aria-label="Ringkasan pesanan">
-        <x-admin.stat-card label="Total Booking Tiket" :angka="$statistik['total_booking']" />
-        <x-admin.stat-card label="Menunggu Konfirmasi" :angka="$statistik['menunggu']" />
-        <x-admin.stat-card label="Pesanan Dikonfirmasi" :angka="$statistik['dikonfirmasi']" />
+        <x-admin.stat-card label="Total Tiket Terjual" :angka="$statistik['tiket_terjual']" />
+        <x-admin.stat-card label="Menunggu Konfirmasi" ikon="stopwatch" :angka="$statistik['menunggu']" />
+        <x-admin.stat-card label="Pesanan Dikonfirmasi" ikon="papan-centang" :angka="$statistik['dikonfirmasi']" />
     </section>
 
     <div class="pesanan-grid">
@@ -192,7 +192,9 @@
                                 </dl>
                                 @if ($bukti['ditolak'])
                                     <p class="bukti__catatan bukti__catatan--ditolak">
-                                        Bukti ini sudah <strong>ditolak</strong>. Menunggu pengunjung mengunggah bukti pembayaran baru.
+                                        Bukti ini sudah <strong>ditolak</strong>.
+                                        @if ($bukti['alasan']) Alasan: {{ $bukti['alasan'] }} @endif
+                                        Menunggu pengunjung mengunggah bukti pembayaran baru.
                                     </p>
                                 @else
                                 <p class="bukti__catatan">
@@ -216,12 +218,12 @@
                     {{-- Tombol tolak + konfirmasi --}}
                     @if ($bisaDikonfirmasi)
                         <div class="detail-pesanan__aksi">
-                            <button type="button" class="tombol tombol--tolak" data-buka="#modal-tolak">Tolak</button>
                             <form method="POST" action="{{ route('admin.pesanan.konfirmasi', $dipilih) }}">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="tombol tombol--konfirmasi">Konfirmasi Pesanan</button>
+                                <button type="submit" class="tombol tombol--konfirmasi">Konfirmasi Pembayaran</button>
                             </form>
+                            <button type="button" class="tombol tombol--tolak" data-buka="#modal-tolak">Tolak Pembayaran</button>
                         </div>
                     @else
                         <div class="detail-pesanan__aksi">
@@ -243,22 +245,27 @@
 @push('modal')
     @if ($dipilih && $dipilih->status === P::MENUNGGU_KONFIRMASI && $dipilih->pembayaran)
         {{-- Konfirmasi tolak (gaya sama dengan modal Keluar / Hapus) --}}
-        <div class="lapisan" id="modal-tolak" role="dialog" aria-modal="true" aria-labelledby="judul-tolak">
-            <div class="modal">
-                <h2 class="modal__judul" id="judul-tolak">Tolak pembayaran #{{ $dipilih->kode_booking }}?</h2>
-                <p class="modal__teks">
-                    Pesanan akan kembali ke status Menunggu Pembayaran, dan pengunjung perlu mengunggah ulang
-                    bukti pembayaran yang benar.
-                </p>
+        @php $errTolak = $errors->getBag('tolak'); @endphp
+        <div class="lapisan {{ $errTolak->any() ? 'is-buka' : '' }}" id="modal-tolak" role="dialog" aria-modal="true" aria-labelledby="judul-tolak">
+            <form class="modal modal--form" method="POST" action="{{ route('admin.pesanan.tolak', $dipilih) }}" novalidate>
+                @csrf
+                @method('PATCH')
+                <h2 class="modal__judul" id="judul-tolak">Apakah anda yakin menolak pembayaran ini?</h2>
+                <p class="modal__teks">Berikan alasan agar pengunjung mengetahui kendala pada pembayaran mereka.</p>
+
+                <div class="field modal__field">
+                    <label class="field__label" for="alasan_penolakan">Alasan Penolakan</label>
+                    <input id="alasan_penolakan" name="alasan_penolakan" type="text" maxlength="255" required
+                           class="field__input {{ $errTolak->any() ? 'is-error' : '' }}"
+                           placeholder="Contoh: Nominal tidak sesuai" value="{{ old('alasan_penolakan') }}">
+                    @if ($errTolak->any()) <p class="field__error">{{ $errTolak->first() }}</p> @endif
+                </div>
+
                 <div class="modal__tombol">
-                    <form method="POST" action="{{ route('admin.pesanan.tolak', $dipilih) }}">
-                        @csrf
-                        @method('PATCH')
-                        <button type="submit" class="tombol tombol--ya">Ya, Tolak</button>
-                    </form>
+                    <button type="submit" class="tombol tombol--ya">Ya</button>
                     <button type="button" class="tombol tombol--tidak" data-tutup>Batal</button>
                 </div>
-            </div>
+            </form>
         </div>
     @endif
 

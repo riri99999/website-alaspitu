@@ -23,6 +23,7 @@
         ['label' => 'Konfirmasi Pesanan', 'ikon' => 'konfirmasi', 'route' => 'admin.pesanan.index', 'aktif' => 'admin.pesanan.*'],
         ['label' => 'Riwayat Pesanan',    'ikon' => 'riwayat',    'route' => 'admin.riwayat.index', 'aktif' => 'admin.riwayat.*'],
         ['label' => 'Laporan Penjualan',  'ikon' => 'laporan',    'route' => 'admin.laporan.index', 'aktif' => 'admin.laporan.*'],
+        ['label' => 'Kelola Website', 'ikon' => 'edit', 'route' => 'admin.show.index', 'aktif' => 'admin.show.*'],
     ];
 @endphp
 
@@ -65,9 +66,6 @@
                     <p class="topbar__sub">@yield('subjudul')</p>
                 </div>
                 <div class="topbar__kanan">
-                    <span class="lonceng" title="Notifikasi">
-                        <x-admin.icon name="lonceng" :size="26" />
-                    </span>
                     <a class="profil" href="{{ Route::has('admin.profil.edit') ? route('admin.profil.edit') : '#' }}" title="Profil Admin">
                         @if ($admin?->foto && Route::has('admin.profil.foto'))
                             <img class="profil__foto" src="{{ route('admin.profil.foto') }}?v={{ $admin->updated_at?->timestamp }}" alt="">
@@ -93,7 +91,7 @@
             <span class="popup__ikon">
                 <x-admin.icon :name="session('error') ? 'gagal' : 'sukses'" :size="60" />
             </span>
-            <p class="popup__judul">{{ session('error') ? 'GAGAL' : 'SUCCESS' }}</p>
+            <p class="popup__judul">{{ session('error') ? 'GAGAL' : session('judul_popup', 'SUCCESS') }}</p>
             <p class="popup__pesan">{{ session('error') ?? session('success') }}</p>
         </div>
     </div>

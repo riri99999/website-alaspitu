@@ -97,7 +97,8 @@ class ProfilAdminTest extends TestCase
     {
         $this->sebagaiAdmin()->get('/admin/tiket')
             ->assertOk()
-            ->assertSee(route('admin.profil.edit'), false);
+            ->assertSee(route('admin.profil.edit'), false)
+            ->assertDontSee('Notifikasi');
     }
 
     /* ======================= Informasi pribadi ======================= */

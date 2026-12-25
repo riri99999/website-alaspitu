@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * Jalankan: php artisan test --filter=TiketTest
- * Kolom tiket mengikuti ERD: nama_tiket, kategori, harga, deskripsi, kuota, status (+ admin_id, event_id).
+ * Isian mengikuti desain terbaru: nama, harga, deskripsi, status.
  */
 class TiketTest extends TestCase
 {
@@ -43,7 +43,6 @@ class TiketTest extends TestCase
             'nama_tiket' => 'Tiket ATV',
             'kategori'   => 'Wahana',
             'harga'      => 25000,
-            'kuota'      => 1500,
             'status'     => Tiket::STATUS_AKTIF,
         ], $ubah));
     }
@@ -53,10 +52,7 @@ class TiketTest extends TestCase
     {
         return array_merge([
             'nama_tiket' => 'Tiket Masuk',
-            'kategori'   => 'Masuk',
-            'event_id'   => '',
             'harga'      => '25.000',
-            'kuota'      => '1500',
             'deskripsi'  => 'Tiket masuk area wisata',
             'status'     => '1',
         ], $ubah);
@@ -76,7 +72,8 @@ class TiketTest extends TestCase
             ->assertOk()
             ->assertSee('Kelola Tiket')
             ->assertSee('Tiket ATV')
-            ->assertSee('Wahana')
+            ->assertDontSee('Kuota')
+            ->assertDontSee('Kategori')
             ->assertSee('Rp 25.000');
     }
 
@@ -91,29 +88,9 @@ class TiketTest extends TestCase
         $this->assertSame('Tiket Masuk', $tiket->nama_tiket);
         $this->assertSame('Masuk', $tiket->kategori);
         $this->assertSame(25000, $tiket->harga);
-        $this->assertSame(1500, $tiket->kuota);
         $this->assertSame(Tiket::STATUS_AKTIF, $tiket->status);
         $this->assertSame($this->admin->id, $tiket->admin_id);
-        $this->assertNull($tiket->event_id);
-    }
-
-    public function test_tiket_show_bisa_dihubungkan_ke_event(): void
-    {
-        $eventId = DB::table('event')->insertGetId([
-            'admin_id'   => $this->admin->id,
-            'nama_event' => 'Kowboy Show',
-            'deskripsi'  => 'Pertunjukan koboi',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $this->loginAdmin()->post('/admin/tiket', $this->dataForm([
-            'nama_tiket' => 'Tiket Kowboy Show',
-            'kategori'   => 'Show',
-            'event_id'   => (string) $eventId,
-        ]));
-
-        $this->assertSame($eventId, Tiket::first()->event_id);
+        $this->assertDatabaseHas('tiket', ['id' => $tiket->id, 'kuota' => null]);
     }
 
     public function test_status_tidak_dicentang_berarti_nonaktif(): void
@@ -130,19 +107,9 @@ class TiketTest extends TestCase
     {
         $this->loginAdmin()
             ->from('/admin/tiket')
-            ->post('/admin/tiket', ['nama_tiket' => '', 'kategori' => '', 'harga' => '', 'kuota' => ''])
+            ->post('/admin/tiket', ['nama_tiket' => '', 'harga' => ''])
             ->assertRedirect('/admin/tiket')
-            ->assertSessionHasErrors(['nama_tiket', 'kategori', 'harga', 'kuota']);
-
-        $this->assertDatabaseCount('tiket', 0);
-    }
-
-    public function test_kategori_dan_event_harus_valid(): void
-    {
-        $this->loginAdmin()
-            ->from('/admin/tiket')
-            ->post('/admin/tiket', $this->dataForm(['kategori' => 'Lainnya', 'event_id' => '999']))
-            ->assertSessionHasErrors(['kategori', 'event_id']);
+            ->assertSessionHasErrors(['nama_tiket', 'harga']);
 
         $this->assertDatabaseCount('tiket', 0);
     }
@@ -167,6 +134,45 @@ class TiketTest extends TestCase
         $this->assertSame(Tiket::STATUS_NONAKTIF, $tiket->status);
     }
 
+    public function test_edit_tidak_mengubah_data_lama_yang_tidak_ada_di_form(): void
+    {
+        $eventId = DB::table('event')->insertGetId([
+            'admin_id' => $this->admin->id, 'nama_event' => 'Kowboy Show', 'deskripsi' => 'Pertunjukan koboi',
+        ]);
+        $tiket = $this->buatTiket(['kategori' => 'Show', 'event_id' => $eventId, 'kuota' => 50]);
+
+        $this->loginAdmin()->put("/admin/tiket/{$tiket->id}", $this->dataForm());
+
+        $this->assertDatabaseHas('tiket', [
+            'id' => $tiket->id, 'nama_tiket' => 'Tiket Masuk', 'kategori' => 'Show', 'event_id' => $eventId, 'kuota' => 50,
+        ]);
+    }
+
+    public function test_kartu_statistik_hanya_menghitung_pesanan_terkonfirmasi(): void
+    {
+        $tiket = $this->buatTiket(['harga' => 35000]);
+        $this->buatTiket(['status' => Tiket::STATUS_NONAKTIF]);
+        $this->buatPesanan($tiket);
+
+        $this->loginAdmin()->get('/admin/tiket')
+            ->assertSeeInOrder(['Total Tiket Terjual', '0', 'Tiket Aktif', '1', 'Total Pendapatan', 'Rp 0']);
+
+        DB::table('pesanan')->update(['status' => 'terkonfirmasi']);
+
+        $this->loginAdmin()->get('/admin/tiket')
+            ->assertSeeInOrder(['Total Tiket Terjual', '1', 'Tiket Aktif', '1', 'Total Pendapatan', 'Rp 35.000']);
+    }
+
+    public function test_seeder_tiket_membuat_reguler_dan_premium(): void
+    {
+        $lama = $this->buatTiket();
+
+        $this->seed(\Database\Seeders\TiketSeeder::class);
+
+        $this->assertSame(Tiket::STATUS_NONAKTIF, $lama->fresh()->status);
+        $this->assertSame(['Tiket Reguler', 'Tiket Premium'], Tiket::aktif()->orderBy('id')->pluck('nama_tiket')->all());
+    }
+
     public function test_admin_bisa_menghapus_tiket(): void
     {
         $tiket = $this->buatTiket(['nama_tiket' => 'Tiket Hapus']);
@@ -177,22 +183,6 @@ class TiketTest extends TestCase
             ->assertSessionHas('success', 'Tiket berhasil dihapus');
 
         $this->assertDatabaseMissing('tiket', ['id' => $tiket->id]);
-    }
-
-    /* ---------- Nyambung dengan alur pemesanan (/pesan) ---------- */
-
-    public function test_tiket_show_wajib_memilih_event(): void
-    {
-        $this->loginAdmin()
-            ->from('/admin/tiket')
-            ->post('/admin/tiket', $this->dataForm([
-                'nama_tiket' => 'Tiket Kowboy Show',
-                'kategori'   => 'Show',
-                'event_id'   => '',
-            ]))
-            ->assertSessionHasErrors(['event_id']);
-
-        $this->assertDatabaseCount('tiket', 0);
     }
 
     public function test_tiket_yang_sudah_dipesan_tidak_bisa_dihapus(): void

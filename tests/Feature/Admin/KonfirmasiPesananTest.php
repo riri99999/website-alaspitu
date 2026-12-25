@@ -113,7 +113,7 @@ class KonfirmasiPesananTest extends TestCase
             ->get('/admin/pesanan')
             ->assertOk()
             ->assertSee('Konfirmasi Pesanan')
-            ->assertSeeInOrder(['Total Booking Tiket', '3', 'Menunggu Konfirmasi', '1', 'Pesanan Dikonfirmasi', '1'])
+            ->assertSeeInOrder(['Total Tiket Terjual', '2', 'Menunggu Konfirmasi', '1', 'Pesanan Dikonfirmasi', '1'])
             // Yang menunggu konfirmasi tampil paling atas dan langsung jadi detail.
             ->assertSeeInOrder(['Daftar Pesanan', 'Siti Nurhaliza', 'Detail Pesanan', 'Siti Nurhaliza'])
             ->assertSee('Andika Putra')
@@ -163,7 +163,7 @@ class KonfirmasiPesananTest extends TestCase
         $this->loginAdmin()
             ->patch("/admin/pesanan/{$pesanan->id}/konfirmasi")
             ->assertRedirect("/admin/pesanan/{$pesanan->id}")
-            ->assertSessionHas('success', 'Pesanan berhasil dikonfirmasi');
+            ->assertSessionHas('success', 'Pembayaran berhasil dikonfirmasi');
 
         $pesanan->refresh();
         $this->assertSame('terkonfirmasi', $pesanan->status);
@@ -207,12 +207,13 @@ class KonfirmasiPesananTest extends TestCase
 
         $this->loginAdmin()
             ->get("/admin/pesanan/{$siti->id}")
-            ->assertSee('Ya, Tolak')
+            ->assertSee('Tolak Pembayaran')
+            ->assertSee('Alasan Penolakan')
             ->assertSee(route('admin.pesanan.tolak', $siti), false);
 
         $this->loginAdmin()
             ->get("/admin/pesanan/{$andika->id}")
-            ->assertDontSee('Ya, Tolak')
+            ->assertDontSee('Alasan Penolakan')
             ->assertSee('Pesanan Sudah Dikonfirmasi');
     }
 
@@ -221,21 +222,49 @@ class KonfirmasiPesananTest extends TestCase
         $pesanan = $this->buatPesanan('Siti Nurhaliza', 'menunggu_konfirmasi');
 
         $this->loginAdmin()
-            ->patch("/admin/pesanan/{$pesanan->id}/tolak")
+            ->patch("/admin/pesanan/{$pesanan->id}/tolak", ['alasan_penolakan' => 'Nominal tidak sesuai'])
             ->assertRedirect("/admin/pesanan/{$pesanan->id}")
-            ->assertSessionHas('success', 'Pembayaran ditolak, pengunjung perlu upload ulang bukti');
+            ->assertSessionHas('success', "Pesanan #{$pesanan->kode_booking} berhasil ditolak. Alasan penolakan disimpan untuk pengunjung.")
+            ->assertSessionHas('judul_popup', 'Pembayaran Berhasil Ditolak');
 
         $pesanan->refresh();
         // Pesanan kembali menunggu pembayaran supaya pengunjung bisa upload bukti lagi.
         $this->assertSame('menunggu_pembayaran', $pesanan->status);
         $this->assertSame(Pembayaran::STATUS_DITOLAK, $pesanan->pembayaran->status);
+        $this->assertSame('Nominal tidak sesuai', $pesanan->pembayaran->alasan_penolakan);
         $this->assertSame($this->admin->id, $pesanan->pembayaran->admin_id);
         $this->assertNotNull($pesanan->pembayaran->tanggal_verifikasi);
 
         $this->loginAdmin()
             ->get("/admin/pesanan/{$pesanan->id}")
+            ->assertSee('Alasan: Nominal tidak sesuai')
             ->assertSee('Menunggu pengunjung mengunggah bukti pembayaran baru.')
             ->assertSee('Menunggu Pembayaran Pengunjung');
+    }
+
+    public function test_alasan_penolakan_wajib_diisi(): void
+    {
+        $pesanan = $this->buatPesanan('Siti Nurhaliza', 'menunggu_konfirmasi');
+
+        foreach (['', '   ', str_repeat('a', 256)] as $alasan) {
+            $this->loginAdmin()
+                ->from("/admin/pesanan/{$pesanan->id}")
+                ->patch("/admin/pesanan/{$pesanan->id}/tolak", ['alasan_penolakan' => $alasan])
+                ->assertRedirect("/admin/pesanan/{$pesanan->id}")
+                ->assertSessionHasErrorsIn('tolak', ['alasan_penolakan']);
+        }
+
+        $this->assertSame('menunggu_konfirmasi', $pesanan->fresh()->status);
+        $this->assertSame(Pembayaran::STATUS_MENUNGGU, $pesanan->pembayaran->fresh()->status);
+    }
+
+    public function test_alasan_lama_dihapus_saat_bukti_baru_dikonfirmasi(): void
+    {
+        $pesanan = $this->buatPesanan('Siti Nurhaliza', 'menunggu_konfirmasi', ['alasan_penolakan' => 'Bukti buram']);
+
+        $this->loginAdmin()->patch("/admin/pesanan/{$pesanan->id}/konfirmasi")->assertSessionHas('success');
+
+        $this->assertNull($pesanan->pembayaran->fresh()->alasan_penolakan);
     }
 
     public function test_pesanan_yang_sudah_dikonfirmasi_tidak_bisa_ditolak(): void
@@ -243,7 +272,7 @@ class KonfirmasiPesananTest extends TestCase
         $pesanan = $this->buatPesanan('Andika Putra', 'terkonfirmasi', ['status' => Pembayaran::STATUS_DITERIMA]);
 
         $this->loginAdmin()
-            ->patch("/admin/pesanan/{$pesanan->id}/tolak")
+            ->patch("/admin/pesanan/{$pesanan->id}/tolak", ['alasan_penolakan' => 'Nominal tidak sesuai'])
             ->assertSessionHas('error', 'Pesanan ini tidak sedang menunggu konfirmasi.');
 
         $this->assertSame('terkonfirmasi', $pesanan->fresh()->status);

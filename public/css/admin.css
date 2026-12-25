@@ -161,27 +161,6 @@ a { color: inherit; }
     gap: 12px;
 }
 
-.lonceng {
-    position: relative;
-    display: inline-flex;
-    width: 29px;
-    height: 29px;
-    align-items: center;
-    justify-content: center;
-    color: var(--teks);
-}
-
-.lonceng::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #f2c94c;
-}
-
 .profil {
     display: flex;
     align-items: center;
@@ -266,6 +245,9 @@ a { color: inherit; }
     color: var(--hijau);
 }
 
+/* Angka rupiah lebih panjang, jadi sedikit lebih kecil */
+.stat-card--rupiah .stat-card__angka { font-size: 30px; white-space: nowrap; }
+
 /* ---------------- Panel ---------------- */
 
 .panel {
@@ -318,6 +300,10 @@ a { color: inherit; }
     gap: 39px;
     padding: 32px 19px 30px;
 }
+
+/* Jarak dari Figma: Status turun 42px dari Deskripsi, tombol 80px dari Status */
+.form-tiket .field--status { margin-top: 27px; }
+.form-tiket > .tombol--utama { margin-top: 41px; }
 
 .form-tiket__field-list {
     display: flex;
@@ -565,7 +551,7 @@ textarea.field__input {
     color: var(--hijau);
 }
 
-.tiket-nama__teks { width: 65px; }
+.tiket-nama__teks { min-width: 65px; }
 
 .lencana {
     display: inline-flex;
@@ -700,7 +686,9 @@ textarea.field__input {
 .lapisan.is-buka .popup { transform: scale(1); }
 
 .popup__judul {
+    max-width: 260px;
     margin: 0;
+    line-height: 1.25;
     color: var(--sukses);
     font-size: 24px;
     font-weight: 700;
@@ -750,6 +738,14 @@ textarea.field__input {
 }
 
 .modal__tombol form { margin: 0; }
+
+/* Modal dengan isian (Tolak Pembayaran) */
+.modal--form { padding-bottom: 40px; }
+.modal--form .modal__teks { margin-bottom: 28px; }
+.modal__field { gap: 10px; margin-bottom: 38px; text-align: left; }
+.modal__field .field__label { font-size: 12px; line-height: 15px; }
+.modal__field .field__input { padding: 12px 16px; border-radius: 8px; font-size: 12px; }
+.modal__field .field__error { margin: 0; font-size: 12px; }
 
 .tombol--ya,
 .tombol--tidak {
@@ -1212,19 +1208,18 @@ textarea.field__input {
 .detail-pesanan__aksi form { flex: 1; margin: 0; }
 
 .tombol--tolak {
-    flex: 0 0 130px;
-    padding: 12px;
-    border: 1px solid var(--merah);
+    flex: 1;
+    padding: 13px;
     border-radius: 9px;
-    background: rgba(255, 175, 169, 0.32);
-    color: var(--merah);
+    background: #da3d3d;
+    color: #fff;
     font-size: 15px;
     font-weight: 600;
     line-height: 18px;
     letter-spacing: -0.4px;
 }
 
-.tombol--tolak:hover { background: rgba(255, 175, 169, 0.55); }
+.tombol--tolak:hover { background: #b92f2f; }
 
 .bukti__catatan--ditolak { background: rgba(255, 175, 169, 0.32); color: var(--merah); }
 
@@ -1270,8 +1265,6 @@ textarea.field__input {
 }
 
 /* ---------------- Halaman Laporan Penjualan ---------------- */
-
-.stat-card--rupiah .stat-card__angka { font-size: 30px; white-space: nowrap; }
 
 .panel--laporan { border-radius: 15px; }
 
@@ -1393,16 +1386,11 @@ textarea.field__input {
 
 .tombol--unduh:hover { background: #1a4b30; }
 
-/* Grafik + donat */
+/* Grafik */
 
-.laporan-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 668px) minmax(0, 352px);
-    gap: 17px;
-    margin-top: 18px;
-}
+.statistik--laporan { grid-template-columns: 446fr 554fr; gap: 29px; }
 
-.grafik { padding: 36px 52px 21px; }
+.grafik { margin-top: 18px; padding: 36px 52px 21px; }
 
 .grafik__isi {
     display: flex;
@@ -1443,7 +1431,8 @@ textarea.field__input {
 }
 
 .grafik__batang {
-    width: 100%;
+    width: 56%;
+    margin: 0 auto;
     border-radius: 4px 4px 0 0;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(52, 168, 83, 0.09) 100%);
     transition: background 0.15s;
@@ -1537,90 +1526,6 @@ textarea.field__input {
     letter-spacing: -0.4px;
     text-align: center;
 }
-
-.kapasitas {
-    display: flex;
-    flex-direction: column;
-    padding: 36px 34px 23px;
-}
-
-.kapasitas__isi {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 14px;
-    margin-top: 6px;
-}
-
-.donat {
-    position: relative;
-    flex: 0 0 190px;
-    width: 190px;
-    height: 190px;
-}
-
-.donat svg { display: block; transform: rotate(-90deg); }
-
-.donat circle { fill: none; stroke-width: 22; }
-.donat__jalur { stroke: var(--hijau-muda); }
-.donat__isi { stroke: var(--hijau); stroke-linecap: round; }
-
-.donat__teks {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    font-size: 11.7px;
-    letter-spacing: -0.31px;
-}
-
-.donat__teks strong { font-size: 23.4px; font-weight: 700; line-height: 1; }
-
-.legenda {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: 10px;
-    line-height: 14px;
-    letter-spacing: -0.31px;
-}
-
-.legenda li { display: flex; align-items: flex-start; gap: 4px; }
-.legenda strong { display: block; font-size: 11px; font-weight: 500; }
-
-.legenda__titik {
-    flex: 0 0 9px;
-    width: 9px;
-    height: 9px;
-    margin-top: 2px;
-    border-radius: 50%;
-}
-
-.legenda__titik--terjual { background: var(--hijau); }
-.legenda__titik--sisa { background: var(--hijau-muda); }
-
-.kapasitas__total {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 12px;
-    padding: 6px 16px;
-    border-radius: 14px;
-    background: var(--hijau-muda);
-    color: var(--hijau);
-    letter-spacing: -0.31px;
-}
-
-.kapasitas__total > span { display: flex; flex-direction: column; line-height: 14px; }
-.kapasitas__label { color: var(--teks); font-size: 10px; }
-.kapasitas__total strong { font-size: 15px; font-weight: 700; }
 
 /* Tabel rincian */
 
@@ -1923,7 +1828,6 @@ a.profil:hover span:last-child { color: var(--hijau); }
     .daftar-tiket { padding-right: 43px; }
     .pesanan-grid { grid-template-columns: 1fr; }
     .daftar-pesanan, .detail-pesanan { min-height: 0; }
-    .laporan-grid { grid-template-columns: 1fr; }
     .rincian-laporan { overflow-x: auto; }
     .profil-grid { grid-template-columns: 1fr; }
 }
@@ -1934,7 +1838,7 @@ a.profil:hover span:last-child { color: var(--hijau); }
     .sidebar__nav, .sidebar__bawah { width: 200px; }
     .nav-item { padding-left: 34px; font-size: 15px; }
     .nav-item.is-aktif::before { width: 10px; }
-    .statistik { grid-template-columns: 1fr; }
+    .statistik, .statistik--laporan { grid-template-columns: 1fr; }
     .konten { padding: 32px 20px; }
     .pemesan, .bukti { flex-direction: column; align-items: stretch; }
     .kode-pesanan { flex-basis: auto; }

@@ -126,21 +126,11 @@ class LaporanPenjualanTest extends TestCase
 
         $respon->assertViewHas('statistik', [
             'pendapatan'    => 200000,
-            'pengunjung'    => 2,
             'tiket_terjual' => 7,
         ]);
-        $respon->assertSee('Rp 200rb');
+        $respon->assertSee('Rp 200.000');
         $respon->assertSee('Laporan Penjualan');
         $respon->assertSee('Tiket Masuk');
-    }
-
-    public function test_pengunjung_dihitung_per_orang_bukan_per_pesanan(): void
-    {
-        $pertama = $this->buatPesanan('2026-12-07', [[$this->tiketMasuk, 1]]);
-        $this->buatPesanan('2026-12-08', [[$this->tiketMasuk, 1]], 'terkonfirmasi', $pertama->user_id);
-
-        $this->loginAdmin()->get('/admin/laporan')
-            ->assertViewHas('statistik', fn ($s) => $s['pengunjung'] === 1 && $s['tiket_terjual'] === 2);
     }
 
     public function test_bawaan_periode_30_hari_terakhir(): void
@@ -168,11 +158,8 @@ class LaporanPenjualanTest extends TestCase
 
         $respon->assertViewHas('statistik', [
             'pendapatan'    => 200000,
-            'pengunjung'    => 2,
             'tiket_terjual' => 4,
         ]);
-        // Kapasitas hanya dari tiket yang dipilih (ATV = 500).
-        $respon->assertViewHas('kapasitas', ['total' => 500, 'terjual' => 4, 'tersisa' => 496, 'persen' => 1]);
     }
 
     public function test_tabel_rincian_dikelompokkan_per_tanggal_dan_tiket(): void
@@ -236,7 +223,7 @@ class LaporanPenjualanTest extends TestCase
         $this->loginAdmin()->get('/admin/laporan')
             ->assertOk()
             ->assertSee('Belum ada penjualan di periode ini')
-            ->assertViewHas('kapasitas', ['total' => 2000, 'terjual' => 0, 'tersisa' => 2000, 'persen' => 0]);
+            ->assertViewHas('statistik', ['pendapatan' => 0, 'tiket_terjual' => 0]);
     }
 
     public function test_unduh_laporan_csv_sesuai_filter(): void
