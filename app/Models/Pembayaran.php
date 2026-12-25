@@ -24,6 +24,7 @@ class Pembayaran extends Model
         'jumlah',
         'bukti_bayar',
         'status',
+        'alasan_penolakan',
         'tanggal_bayar',
         'tanggal_verifikasi',
     ];

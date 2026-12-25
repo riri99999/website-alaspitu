@@ -47,29 +47,16 @@ class LaporanController extends Controller
         $ringkasan = (clone $dasar)
             ->selectRaw('COALESCE(SUM(detail_pesanan.subtotal), 0) as pendapatan')
             ->selectRaw('COALESCE(SUM(detail_pesanan.jumlah), 0) as tiket_terjual')
-            ->selectRaw('COUNT(DISTINCT pesanan.user_id) as pengunjung')
             ->first();
-
-        $tiketTerjual = (int) $ringkasan->tiket_terjual;
-        $kapasitas = (int) Tiket::query()
-            ->when($filter['tiket'], fn ($q, $id) => $q->whereKey($id))
-            ->sum('kuota');
 
         return view('admin.laporan.index', [
             'filter'     => $filter,
             'tiketList'  => Tiket::query()->orderBy('nama_tiket')->get(['id', 'nama_tiket']),
             'statistik'  => [
                 'pendapatan'    => (int) $ringkasan->pendapatan,
-                'pengunjung'    => (int) $ringkasan->pengunjung,
-                'tiket_terjual' => $tiketTerjual,
+                'tiket_terjual' => (int) $ringkasan->tiket_terjual,
             ],
             'grafik'     => $this->grafikPerHari($dasar),
-            'kapasitas'  => [
-                'total'   => $kapasitas,
-                'terjual' => $tiketTerjual,
-                'tersisa' => max(0, $kapasitas - $tiketTerjual),
-                'persen'  => $kapasitas > 0 ? (int) min(100, round($tiketTerjual / $kapasitas * 100)) : 0,
-            ],
             'rincian'    => $this->queryRincian($dasar)
                 ->paginate(self::PER_HALAMAN)
                 ->withQueryString(),
