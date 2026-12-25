@@ -182,21 +182,30 @@
 
 /* TOGGLE SWITCH */
 
+.cms-section-item form {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
 .cms-toggle {
-    width: 39px;
-    height: 20px;
+    width: 42px;
+    height: 23px;
     flex-shrink: 0;
+    border: none;
     border-radius: 20px;
     background: #c8ceca;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     padding: 3px;
+    cursor: pointer;
     transition: .2s ease;
 }
 
 .cms-toggle span {
-    width: 14px;
-    height: 14px;
+    width: 17px;
+    height: 17px;
     border-radius: 50%;
     background: #fff;
     transition: .2s ease;
@@ -205,6 +214,10 @@
 .cms-toggle.on {
     background: #205f43;
     justify-content: flex-end;
+}
+
+.cms-toggle:hover {
+    opacity: .85;
 }
 
 .cms-empty-sections {
@@ -656,4 +669,139 @@
 /* Notifikasi */
 .cms-alert {
     font-size: 13px;
+}
+
+/* PREVIEW GAMBAR */
+
+.cms-image-preview {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #e0e7e1;
+    border-radius: 9px;
+    background: #f8faf8;
+}
+
+.cms-image-preview img {
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.cms-image-filename {
+    font-size: 13px;
+    color: #53645a;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   CMS VISI & MISI
+===================================== */
+
+.cms-mission-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.cms-mission-item {
+    background: #ffffff;
+    border: 1px solid #e2e9e3;
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: .2s ease;
+}
+
+.cms-mission-item:hover {
+    border-color: #a9c7b2;
+}
+
+.cms-mission-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cms-mission-header strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: #254b35;
+}
+
+.cms-mission-header strong::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 17px;
+    background: #28734d;
+    border-radius: 5px;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+.cms-mission-item textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px 14px;
+    border: 1px solid #e0e7e1;
+    border-radius: 8px;
+    background: #f9fbf9;
+    font-family: inherit;
+    font-size: 14px;
+    color: #34483a;
+    resize: vertical;
+    outline: none;
+}
+
+.cms-mission-item textarea:focus {
+    border-color: #28734d;
+    background: #ffffff;
+}
+
+.cms-remove-mission {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #fff1ef;
+    color: #c34c42;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.cms-remove-mission:hover {
+    background: #ffe1dd;
+}
+
+.cms-add-mission {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    border: 1px dashed #28734d;
+    border-radius: 9px;
+    background: #f5faf6;
+    color: #28734d;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.cms-add-mission:hover {
+    background: #eaf4ed;
+}
+
+.cms-field > small {
+    display: block;
+    margin-top: -5px;
+    color: #718076;
+    font-size: 13px;
+    line-height: 1.6;
 }

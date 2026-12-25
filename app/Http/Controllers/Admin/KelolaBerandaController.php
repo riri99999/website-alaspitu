@@ -52,42 +52,41 @@ class KelolaBerandaController extends Controller
     }
 
     private function renderPage($page, $selectedSection)
-    {
-        $sections = $this->sections[$page] ?? [];
+{
+    $sections = $this->sections[$page] ?? [];
 
-        foreach ($sections as $key => $label) {
-            BerandaKonten::firstOrCreate(
-                ['section' => $key],
-                [
-                    'page_slug' => $page,
-                    'sort_order' => array_search($key, array_keys($sections)),
-                    'is_visible' => true,
-                ]
-            );
-        }
-
-        $kontens = BerandaKonten::where('page_slug', $page)
-            ->orderBy('sort_order')
-            ->get()
-            ->keyBy('section');
-
-        $selectedKonten = $selectedSection
-            ? $kontens->get($selectedSection)
-            : null;
-
-        $selectedSection = array_key_first($sections);
-$selectedKonten = $kontens->get($selectedSection);
-
-        return view('admin.kelola-beranda.index', [
-            'pages' => $this->pages,
-            'activePage' => $page,
-            'sections' => $sections,
-            'kontens' => $kontens,
-            'selectedSection' => $selectedSection,
-            'selectedKonten' => $selectedKonten,
-            'selectedLabel' => $sections[$selectedSection] ?? 'Bagian Halaman',
-        ]);
+    foreach ($sections as $key => $label) {
+        BerandaKonten::firstOrCreate(
+            [
+                'section' => $key,
+                'page_slug' => $page,
+            ],
+            [
+                'sort_order' => array_search($key, array_keys($sections)),
+                'is_visible' => true,
+            ]
+        );
     }
+
+    $kontens = BerandaKonten::where('page_slug', $page)
+        ->orderBy('sort_order')
+        ->get()
+        ->keyBy('section');
+
+    $selectedKonten = $selectedSection
+        ? $kontens->get($selectedSection)
+        : null;
+
+    return view('admin.kelola-beranda.index', [
+        'pages' => $this->pages,
+        'activePage' => $page,
+        'sections' => $sections,
+        'kontens' => $kontens,
+        'selectedSection' => $selectedSection,
+        'selectedKonten' => $selectedKonten,
+        'selectedLabel' => $sections[$selectedSection] ?? 'Bagian Halaman',
+    ]);
+}
 
     public function saveDraft(Request $request, $page, $section)
     {
@@ -144,5 +143,26 @@ $selectedKonten = $kontens->get($selectedSection);
         return redirect()
             ->route('admin.beranda.edit', [$page, $section])
             ->with('success', 'Konten berhasil diterbitkan.');
+    }
+
+    public function toggleVisibility($page, $section)
+    {
+    abort_unless(
+        array_key_exists($page, $this->pages) &&
+        array_key_exists($section, $this->sections[$page] ?? []),
+        404
+    );
+
+    $konten = BerandaKonten::where('section', $section)
+        ->where('page_slug', $page)
+        ->firstOrFail();
+
+    $konten->update([
+        'is_visible' => !$konten->is_visible,
+    ]);
+
+    return redirect()
+        ->route('admin.beranda.edit', [$page, $section])
+        ->with('success', 'Status tampilan bagian berhasil diperbarui.');
     }
 }

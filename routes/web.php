@@ -107,4 +107,9 @@ Route::prefix('admin/kelola-beranda')
         // Publikasikan konten
         Route::post('/halaman/{page}/{section}/publish', 'publish')
             ->name('publish');
+
+        // Tampilkan / sembunyikan bagian
+        Route::post('/halaman/{page}/{section}/visibility', 'toggleVisibility')
+            ->name('visibility');
     });
+

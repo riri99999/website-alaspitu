@@ -65,9 +65,16 @@
                         </a>
 
                         {{-- Tampilan toggle. Fungsinya akan disambungkan ke controller. --}}
-                        <span class="cms-toggle {{ $item?->is_visible ? 'on' : '' }}">
-                            <span></span>
-                        </span>
+                        <form action="{{ route('admin.beranda.visibility', [$activePage, $key]) }}"
+                            method="POST">
+                            @csrf
+
+                            <button type="submit"
+                                    class="cms-toggle {{ $item?->is_visible ? 'on' : '' }}"
+                                    title="{{ $item?->is_visible ? 'Sembunyikan bagian' : 'Tampilkan bagian' }}">
+                                <span></span>
+                            </button>
+                        </form>
 
                     </div>
                 @empty
@@ -153,9 +160,15 @@
                                         </span>
 
                                         <input type="file"
-                                               name="hero_image"
-                                               accept="image/png,image/jpeg">
+                                            name="hero_image"
+                                            class="cms-image-input"
+                                            accept="image/png,image/jpeg">
                                     </label>
+
+                                    <div class="cms-image-preview">
+                                        <img src="" alt="Preview gambar">
+                                        <span class="cms-image-filename"></span>
+                                    </div>
                                 </div>
 
                                 <div class="cms-field">
@@ -183,16 +196,27 @@
 
                                 <div class="cms-field">
                                     <label>Gambar Utama</label>
+
                                     <label class="cms-upload-box">
                                         <span class="cms-upload-icon">
                                             <i class="fa-regular fa-image"></i>
                                         </span>
+
                                         <span class="cms-upload-text">
                                             <strong>Pilih gambar utama</strong>
                                             <small>Format JPG, JPEG, atau PNG</small>
                                         </span>
-                                        <input type="file" name="section_image" accept="image/png,image/jpeg">
+
+                                        <input type="file"
+                                            name="section_image"
+                                            class="cms-image-input"
+                                            accept="image/png,image/jpeg">
                                     </label>
+
+                                    <div class="cms-image-preview">
+                                        <img src="" alt="Preview gambar">
+                                        <span class="cms-image-filename"></span>
+                                    </div>
                                 </div>
 
                                 <div class="cms-field">
@@ -205,18 +229,72 @@
 
                         @elseif ($selectedSection === 'visi-misi')
 
-                            <div class="cms-form-section">
-                                <div class="cms-field">
-                                    <label>Visi</label>
-                                    <textarea name="content[vision]" rows="3">{{ old('content.vision', $editorContent['vision'] ?? '') }}</textarea>
-                                </div>
 
-                                <div class="cms-field">
-                                    <label>Misi</label>
-                                    <textarea name="content[mission]" rows="5">{{ old('content.mission', $editorContent['mission'] ?? '') }}</textarea>
-                                </div>
+
+                        @php
+                            $missions = $editorContent['missions'] ?? [];
+
+                            // Menjaga data misi lama agar tidak hilang.
+                            if (!is_array($missions)) {
+                                $missions = $missions ? [$missions] : [];
+                            }
+
+                            if (empty($missions) && !empty($editorContent['mission'])) {
+                                $missions = [$editorContent['mission']];
+                            }
+
+                            if (empty($missions)) {
+                                $missions = [''];
+                            }
+                        @endphp
+
+                        <div class="cms-form-section">
+
+                            {{-- VISI --}}
+                            <div class="cms-field">
+                                <label>Visi</label>
+                                <textarea
+                                    name="content[vision]"
+                                    rows="4"
+                                    placeholder="Masukkan visi Alas Pitu">{{ old('content.vision', $editorContent['vision'] ?? '') }}</textarea>
                             </div>
 
+                            {{-- MISI --}}
+                            <div class="cms-field">
+                                <label>Misi</label>
+                                <small>Tambahkan misi satu per satu. Setiap misi akan ditampilkan sebagai satu card di website.</small>
+                            </div>
+
+                            <div class="cms-mission-list" id="cmsMissionList"
+                                data-next-index="{{ count($missions) }}">
+
+                                @foreach ($missions as $index => $mission)
+                                    <div class="cms-mission-item">
+                                        <div class="cms-mission-header">
+                                            <strong>Misi {{ $index + 1 }}</strong>
+
+                                            <button type="button"
+                                                    class="cms-remove-mission"
+                                                    title="Hapus misi">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </div>
+
+                                        <textarea
+                                            name="content[missions][{{ $index }}]"
+                                            rows="3"
+                                            placeholder="Masukkan isi misi">{{ old("content.missions.$index", $mission) }}</textarea>
+                                    </div>
+                                @endforeach
+
+                            </div>
+
+                            <button type="button" class="cms-add-mission" id="cmsAddMission">
+                                <i class="fa-solid fa-plus"></i>
+                                Tambah Misi
+                            </button>
+
+                        </div>
                         @elseif ($selectedSection === 'wahana-unggulan')
 
                             <div class="cms-form-section">
@@ -292,6 +370,95 @@
         </main>
     </div>
 </div>
+
+<script>
+document.querySelectorAll('.cms-image-input').forEach(input => {
+    input.addEventListener('change', function () {
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const preview = this.closest('.cms-field')
+            .querySelector('.cms-image-preview');
+
+        const image = preview.querySelector('img');
+        const filename = preview.querySelector('.cms-image-filename');
+
+        if (!file.type.startsWith('image/')) {
+            alert('Silakan pilih file gambar.');
+            this.value = '';
+            preview.style.display = 'none';
+            return;
+        }
+
+        image.src = URL.createObjectURL(file);
+        filename.textContent = file.name;
+
+        preview.style.display = 'flex';
+    });
+});
+
+// TAMBAH DAN HAPUS MISI
+const missionList = document.getElementById('cmsMissionList');
+const addMissionButton = document.getElementById('cmsAddMission');
+
+if (missionList && addMissionButton) {
+
+    function updateMissionNumbers() {
+        const items = missionList.querySelectorAll('.cms-mission-item');
+
+        items.forEach((item, index) => {
+            item.querySelector('.cms-mission-header strong').textContent =
+                `Misi ${index + 1}`;
+        });
+    }
+
+    addMissionButton.addEventListener('click', function () {
+        const index = Number(missionList.dataset.nextIndex);
+
+        const item = document.createElement('div');
+        item.className = 'cms-mission-item';
+
+        item.innerHTML = `
+            <div class="cms-mission-header">
+                <strong>Misi</strong>
+
+                <button type="button"
+                        class="cms-remove-mission"
+                        title="Hapus misi">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+
+            <textarea
+                name="content[missions][${index}]"
+                rows="3"
+                placeholder="Masukkan isi misi"></textarea>
+        `;
+
+        missionList.appendChild(item);
+        missionList.dataset.nextIndex = index + 1;
+
+        updateMissionNumbers();
+    });
+
+    missionList.addEventListener('click', function (event) {
+        const removeButton = event.target.closest('.cms-remove-mission');
+
+        if (!removeButton) return;
+
+        const items = missionList.querySelectorAll('.cms-mission-item');
+
+        if (items.length <= 1) {
+            alert('Minimal harus ada satu misi.');
+            return;
+        }
+
+        removeButton.closest('.cms-mission-item').remove();
+        updateMissionNumbers();
+    });
+}
+</script>
 
 @endsection
 
