@@ -53,6 +53,7 @@ class RiwayatPesananTest extends TestCase
             Pembayaran::create([
                 'pesanan_id' => $pesanan->id, 'metode' => 'qris', 'jumlah' => 55000, 'status' => $bayar,
                 'admin_id' => $diverifikasi ? $this->admin->id : null, 'tanggal_verifikasi' => $diverifikasi,
+                'alasan_penolakan' => $bayar === 'ditolak' ? 'Nominal tidak sesuai' : null,
             ]);
         }
 
@@ -95,7 +96,8 @@ class RiwayatPesananTest extends TestCase
         $respons->assertSee('Tiket Masuk × 2')
             ->assertSee('Rp 55.000')
             ->assertSee('19 Des 2026, 09:00')
-            ->assertSee('oleh Admin Alas Pitu');
+            ->assertSee('oleh Admin Alas Pitu')
+            ->assertSee('Nominal tidak sesuai');
     }
 
     public function test_pesanan_yang_mengunggah_ulang_bukti_keluar_dari_riwayat(): void

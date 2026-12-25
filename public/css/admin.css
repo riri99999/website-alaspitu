@@ -83,7 +83,7 @@ a { color: inherit; }
 .sidebar__bawah {
     width: 270px;
     margin-top: auto;
-    padding: 40px 0 190px;
+    padding: 40px 0 clamp(20px, calc(100vh - 640px), 190px);   /* Figma 190px; mengecil di layar pendek */
 }
 
 .nav-item {
@@ -1567,6 +1567,7 @@ textarea.field__input {
 .tabel--riwayat td { vertical-align: top; }
 .tabel--riwayat small { display: block; margin-top: 3px; font-size: 12px; color: var(--teks-abu); }
 .tabel--riwayat .status { white-space: nowrap; }
+.tabel--riwayat .status + small { max-width: 130px; margin-top: 6px; white-space: normal; overflow-wrap: anywhere; }
 .tautan-detail { font-weight: 600; color: var(--hijau); }
 
 /* ---------------- Halaman Profil Admin ---------------- */

@@ -20,7 +20,7 @@
 @section('konten')
     {{-- ================= Kartu statistik ================= --}}
     <section class="statistik" aria-label="Ringkasan riwayat">
-        <x-admin.stat-card label="Dikonfirmasi" :angka="$statistik['dikonfirmasi']" />
+        <x-admin.stat-card label="Dikonfirmasi" ikon="papan-centang" :angka="$statistik['dikonfirmasi']" />
         <x-admin.stat-card label="Ditolak" :angka="$statistik['ditolak']" />
         <x-admin.stat-card label="Dibatalkan" :angka="$statistik['dibatalkan']" />
     </section>
@@ -89,7 +89,12 @@
                         </td>
                         <td>{{ $tanggal($pesanan->tanggal_kunjungan) }}</td>
                         <td>{{ $rupiah($pesanan->total_harga) }}</td>
-                        <td><span class="status {{ $warna }}">{{ $label }}</span></td>
+                        <td>
+                            <span class="status {{ $warna }}">{{ $label }}</span>
+                            @if ($label === 'Ditolak' && $pesanan->pembayaran?->alasan_penolakan)
+                                <small>{{ $pesanan->pembayaran->alasan_penolakan }}</small>
+                            @endif
+                        </td>
                         <td>
                             {{ $tanggal($pesanan->diproses_pada, 'd M Y, H:i') }}
                             @if ($pesanan->pembayaran?->admin)
