@@ -63,6 +63,14 @@
         </svg>
         @break
 
+    @case('uang')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <circle cx="9.5" cy="9" r="6.5"/>
+            <path d="M11.3 7.2a2 2 0 0 0-1.8-.9c-1 0-1.8.5-1.8 1.3 0 2 3.7.8 3.7 2.8 0 .8-.8 1.4-1.9 1.4a2.2 2.2 0 0 1-2-1M9.5 5.2v7.6"/>
+            <path d="M17.4 10.6a5.2 5.2 0 1 1-6.6 7.5"/>
+        </svg>
+        @break
+
     @case('tambah-lingkaran')
         <svg {{ $atribut }}>
             <circle cx="12" cy="12" r="11" fill="#fff"/>

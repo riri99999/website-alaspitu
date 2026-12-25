@@ -19,8 +19,8 @@ class Tiket extends Model
     public const STATUS_AKTIF = 'aktif';
     public const STATUS_NONAKTIF = 'nonaktif';
 
-    /** Pilihan kategori di form Kelola Tiket (sama dengan data seeder). */
-    public const KATEGORI = ['Masuk', 'Paket', 'Show', 'Wahana'];
+    /** Kolom kategori wajib diisi di database, tapi tidak dipilih lagi di form (desain terbaru). */
+    public const KATEGORI_BAWAAN = 'Masuk';
 
     protected $table = 'tiket';
 
@@ -37,7 +37,6 @@ class Tiket extends Model
 
     protected $casts = [
         'harga' => 'integer',
-        'kuota' => 'integer',
     ];
 
     /* ---------- Relasi ---------- */
@@ -66,6 +65,15 @@ class Tiket extends Model
     }
 
     /* ---------- Helper untuk tampilan ---------- */
+
+    /**
+     * Kuota kosong = tidak dibatasi. Dikembalikan sebagai angka terbesar, supaya
+     * pengecekan "jumlah > kuota" di halaman pemesanan tetap lolos.
+     */
+    public function getKuotaAttribute(mixed $kuota): int
+    {
+        return $kuota === null ? PHP_INT_MAX : (int) $kuota;
+    }
 
     public function isAktif(): bool
     {
