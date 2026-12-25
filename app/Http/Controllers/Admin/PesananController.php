@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pembayaran;
 use App\Models\Pesanan;
+use App\Support\RingkasanPenjualan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,7 +55,7 @@ class PesananController extends Controller
             $pesanan,
             Pembayaran::STATUS_DITERIMA,
             self::TERKONFIRMASI,
-            'Pesanan berhasil dikonfirmasi'
+            'Pembayaran berhasil dikonfirmasi'
         );
     }
 
@@ -62,15 +63,24 @@ class PesananController extends Controller
      * PATCH /admin/pesanan/{pesanan}/tolak
      * Bukti bayar tidak valid: pembayaran → ditolak (dicatat admin & waktunya),
      * pesanan kembali ke menunggu_pembayaran supaya pengunjung bisa upload bukti lagi.
+     * Alasan wajib diisi supaya pengunjung tahu apa yang harus diperbaiki.
      */
-    public function tolak(Pesanan $pesanan): RedirectResponse
+    public function tolak(Request $request, Pesanan $pesanan): RedirectResponse
     {
+        $data = $request->validateWithBag('tolak', [
+            'alasan_penolakan' => ['required', 'string', 'max:255'],
+        ], [
+            'alasan_penolakan.required' => 'Alasan penolakan wajib diisi.',
+            'alasan_penolakan.max'      => 'Alasan penolakan maksimal 255 karakter.',
+        ]);
+
         return $this->verifikasi(
             $pesanan,
             Pembayaran::STATUS_DITOLAK,
             self::MENUNGGU_PEMBAYARAN,
-            'Pembayaran ditolak, pengunjung perlu upload ulang bukti'
-        );
+            "Pesanan #{$pesanan->kode_booking} berhasil ditolak. Alasan penolakan disimpan untuk pengunjung.",
+            $data['alasan_penolakan']
+        )->with('judul_popup', 'Pembayaran Berhasil Ditolak');
     }
 
     /**
@@ -96,7 +106,7 @@ class PesananController extends Controller
      * Dipakai Konfirmasi & Tolak: hanya pesanan yang sudah upload bukti
      * (status menunggu_konfirmasi) yang boleh diverifikasi.
      */
-    private function verifikasi(Pesanan $pesanan, string $statusBayar, string $statusPesanan, string $pesanSukses): RedirectResponse
+    private function verifikasi(Pesanan $pesanan, string $statusBayar, string $statusPesanan, string $pesanSukses, ?string $alasan = null): RedirectResponse
     {
         $pembayaran = $pesanan->pembayaran;
 
@@ -106,9 +116,10 @@ class PesananController extends Controller
                 ->with('error', 'Pesanan ini tidak sedang menunggu konfirmasi.');
         }
 
-        DB::transaction(function () use ($pesanan, $pembayaran, $statusBayar, $statusPesanan) {
+        DB::transaction(function () use ($pesanan, $pembayaran, $statusBayar, $statusPesanan, $alasan) {
             $pembayaran->update([
                 'status'             => $statusBayar,
+                'alasan_penolakan'   => $alasan,
                 'admin_id'           => Auth::guard('admin')->id(),
                 'tanggal_verifikasi' => now(),
             ]);
@@ -149,7 +160,7 @@ class PesananController extends Controller
             'bukti'     => $this->infoBukti($dipilih),
             'cari'      => $cari,
             'statistik' => [
-                'total_booking' => Pesanan::count(),
+                'tiket_terjual' => RingkasanPenjualan::tiketTerjual(),
                 'menunggu'      => Pesanan::where('status', self::MENUNGGU_KONFIRMASI)->count(),
                 'dikonfirmasi'  => Pesanan::where('status', self::TERKONFIRMASI)->count(),
             ],
@@ -177,6 +188,7 @@ class PesananController extends Controller
             'diunggah' => $pembayaran->tanggal_bayar,
             'jumlah'   => $pembayaran->jumlah,
             'ditolak'  => $pembayaran->status === Pembayaran::STATUS_DITOLAK,
+            'alasan'   => $pembayaran->alasan_penolakan,
         ];
     }
 }
