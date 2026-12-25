@@ -266,6 +266,9 @@ a { color: inherit; }
     color: var(--hijau);
 }
 
+/* Angka rupiah lebih panjang, jadi sedikit lebih kecil */
+.stat-card--rupiah .stat-card__angka { font-size: 30px; white-space: nowrap; }
+
 /* ---------------- Panel ---------------- */
 
 .panel {
@@ -318,6 +321,10 @@ a { color: inherit; }
     gap: 39px;
     padding: 32px 19px 30px;
 }
+
+/* Jarak dari Figma: Status turun 42px dari Deskripsi, tombol 80px dari Status */
+.form-tiket .field--status { margin-top: 27px; }
+.form-tiket > .tombol--utama { margin-top: 41px; }
 
 .form-tiket__field-list {
     display: flex;
@@ -565,7 +572,7 @@ textarea.field__input {
     color: var(--hijau);
 }
 
-.tiket-nama__teks { width: 65px; }
+.tiket-nama__teks { min-width: 65px; }
 
 .lencana {
     display: inline-flex;
