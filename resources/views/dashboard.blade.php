@@ -15,6 +15,8 @@
         <a href="{{ route('pemesanan.create') }}">Pesan Tiket</a>
     @endif
 
+    <a href="{{ route('profile.index') }}">Profil Saya</a>
+
     <a href="{{ url('/') }}">Kembali ke Beranda</a>
 
     <form action="{{ route('logout') }}" method="POST">
