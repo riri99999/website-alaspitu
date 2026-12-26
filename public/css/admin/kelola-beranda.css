@@ -153,6 +153,10 @@
     border-color: #7fa18b;
 }
 
+.cms-section-item.is-diseret {
+    opacity: .5;
+}
+
 .cms-section-item.active {
     border-color: #286846;
     background: #e2ecdf;

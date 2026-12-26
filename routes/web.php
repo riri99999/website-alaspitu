@@ -99,6 +99,10 @@ Route::prefix('admin/kelola-beranda')
         Route::post('/halaman/{page}/bagian', 'storeSection')
             ->name('section.store');
 
+        // Simpan urutan bagian
+        Route::post('/halaman/{page}/urutan', 'reorder')
+            ->name('section.reorder');
+
         // Edit bagian halaman
         Route::get('/halaman/{page}/{section}', 'edit')
             ->name('edit');

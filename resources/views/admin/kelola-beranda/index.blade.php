@@ -33,9 +33,9 @@
         @php
         $previewUrls = [
             'beranda' => url('/'),
-            'tentang-kami' => url('/tentang-kami'),
-            'wahana' => url('/wahana'),
-            'jadwal-show' => url('/jadwal-show'),
+            'tentang-kami' => url('/tentang'),
+            'wahana' => url('/'),
+            'jadwal-show' => url('/event'),
         ];
     @endphp
 
@@ -62,14 +62,15 @@
             </div>
 
 
-        <div class="cms-section-list">
+        <div class="cms-section-list" data-url-urutan="{{ route('admin.beranda.section.reorder', $activePage) }}">
             @forelse ($sections as $key => $label)
                 @php $item = $kontens->get($key); @endphp
 
-                <div class="cms-section-item {{ $selectedSection === $key ? 'active' : '' }}">
+                <div class="cms-section-item {{ $selectedSection === $key ? 'active' : '' }}"
+                     draggable="true" data-bagian="{{ $key }}">
 
                     <a href="{{ route('admin.beranda.edit', [$activePage, $key]) }}"
-                    class="cms-section-link">
+                    class="cms-section-link" draggable="false">
 
                         <i class="fa-solid fa-grip-vertical cms-grip"></i>
 
@@ -148,6 +149,10 @@
 
                 @if (session('error'))
                     <div class="cms-alert error">{{ session('error') }}</div>
+                @endif
+
+                @if ($errors->any() && ! $errors->hasAny(['section_label', 'section_type']))
+                    <div class="cms-alert error">{{ $errors->first() }}</div>
                 @endif
 
                 {{-- FORM DRAFT --}}
@@ -909,16 +914,12 @@
                         Simpan Draf
                     </button>
 
-                    <form action="{{ route('admin.beranda.publish', [$activePage, $selectedSection]) }}"
-                          method="POST"
-                          onsubmit="return confirm('Terbitkan konten ini?')">
-                        @csrf
-
-                        <button type="submit" class="cms-publish-button">
-                            <i class="fa-solid fa-globe"></i>
-                            Terbitkan
-                        </button>
-                    </form>
+                    <button type="submit" form="cmsDraftForm" name="aksi" value="terbit"
+                            class="cms-publish-button"
+                            onclick="return confirm('Simpan dan terbitkan konten ini?')">
+                        <i class="fa-solid fa-globe"></i>
+                        Terbitkan
+                    </button>
 
                 </div>
 
@@ -1315,10 +1316,56 @@ function pilihTemplate(button) {
         button.dataset.type;
 }
 
+// SERET UNTUK MENGUBAH URUTAN BAGIAN
+const daftarBagian = document.querySelector('.cms-section-list');
+let bagianDiseret = null;
+
+daftarBagian?.addEventListener('dragstart', event => {
+    bagianDiseret = event.target.closest('.cms-section-item');
+    bagianDiseret?.classList.add('is-diseret');
+});
+
+daftarBagian?.addEventListener('dragover', event => {
+    event.preventDefault();
+
+    const tujuan = event.target.closest('.cms-section-item');
+    if (!bagianDiseret || !tujuan || tujuan === bagianDiseret) return;
+
+    const kotak = tujuan.getBoundingClientRect();
+    const dibawah = event.clientY > kotak.top + kotak.height / 2;
+    tujuan[dibawah ? 'after' : 'before'](bagianDiseret);
+});
+
+daftarBagian?.addEventListener('dragend', async () => {
+    if (!bagianDiseret) return;
+
+    bagianDiseret.classList.remove('is-diseret');
+    bagianDiseret = null;
+
+    const urutan = [...daftarBagian.querySelectorAll('[data-bagian]')]
+        .map(item => item.dataset.bagian);
+
+    try {
+        const respons = await fetch(daftarBagian.dataset.urlUrutan, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify({ urutan }),
+        });
+
+        if (!respons.ok) throw new Error();
+    } catch {
+        alert('Urutan gagal disimpan. Muat ulang halaman, lalu coba lagi.');
+    }
+});
+
 </script>
 
 {{-- MODAL TAMBAH BAGIAN --}}
-<div class="cms-modal-overlay" id="modalTambahBagian">
+<div class="cms-modal-overlay {{ $errors->hasAny(['section_label', 'section_type']) ? 'active' : '' }}" id="modalTambahBagian">
     <div class="cms-modal cms-template-modal">
 
         <div class="cms-modal-header">
@@ -1402,6 +1449,7 @@ function pilihTemplate(button) {
                 <input
                     type="text"
                     name="section_label"
+                    value="{{ old('section_label') }}"
                     placeholder="Contoh: Galeri Suasana Alas Pitu"
                     maxlength="100"
                     required

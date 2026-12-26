@@ -61,6 +61,10 @@ class KelolaBerandaController extends Controller
             unset($sections[$deletedSection]);
         }
 
+        // Urutkan sesuai urutan yang diatur admin
+        $urutan = BerandaKonten::where('page_slug', $page)->pluck('sort_order', 'section');
+        uksort($sections, fn ($a, $b) => ($urutan[$a] ?? 999) <=> ($urutan[$b] ?? 999));
+
         return $sections;
     }
 
@@ -139,12 +143,17 @@ class KelolaBerandaController extends Controller
                 'string',
                 'in:hero,about,gallery,wahana,faq,cta,content'
             ],
+        ], [
+            'section_label.required' => 'Nama bagian wajib diisi.',
+            'section_label.max' => 'Nama bagian maksimal 100 karakter.',
+            'section_type.required' => 'Pilih jenis bagian terlebih dahulu.',
+            'section_type.in' => 'Jenis bagian tidak dikenal.',
         ]);
 
         $slug = Str::slug($validated['section_label']);
 
         if (!$slug) {
-            return back()->withErrors([
+            return back()->withInput()->withErrors([
                 'section_label' => 'Nama bagian tidak valid.',
             ]);
         }
@@ -152,7 +161,7 @@ class KelolaBerandaController extends Controller
         $existingSections = $this->getSections($page);
 
         if (array_key_exists($slug, $existingSections)) {
-            return back()->withErrors([
+            return back()->withInput()->withErrors([
                 'section_label' => 'Nama bagian tersebut sudah digunakan.',
             ]);
         }
@@ -160,15 +169,34 @@ class KelolaBerandaController extends Controller
         $lastOrder = BerandaKonten::where('page_slug', $page)
             ->max('sort_order') ?? -1;
 
-        BerandaKonten::create([
-            'section' => $slug,
-            'section_label' => $validated['section_label'],
-            'section_type' => $validated['section_type'],
-            'is_custom' => true,
-            'page_slug' => $page,
-            'sort_order' => $lastOrder + 1,
-            'is_visible' => true,
-        ]);
+        // Bagian bawaan (misal Hero) yang pernah dihapus: munculkan lagi beserta isinya
+        if (isset($this->sections[$page][$slug])) {
+            BerandaKonten::where('page_slug', $page)->where('section', $slug)->update([
+                'is_deleted' => false,
+                'is_visible' => true,
+                'sort_order' => $lastOrder + 1,
+            ]);
+
+            return redirect()
+                ->route('admin.beranda.edit', [$page, $slug])
+                ->with('success', 'Bagian berhasil ditampilkan lagi.');
+        }
+
+        // Nama yang pernah dihapus boleh dipakai lagi: datanya ditimpa jadi bagian baru yang kosong
+        BerandaKonten::updateOrCreate(
+            ['page_slug' => $page, 'section' => $slug],
+            [
+                'section_label' => $validated['section_label'],
+                'section_type' => $validated['section_type'],
+                'is_custom' => true,
+                'is_deleted' => false,
+                'is_visible' => true,
+                'draft_content' => null,
+                'published_content' => null,
+                'published_at' => null,
+                'sort_order' => $lastOrder + 1,
+            ]
+        );
 
         return redirect()
             ->route('admin.beranda.edit', [$page, $slug])
@@ -187,7 +215,7 @@ public function saveDraft(Request $request, $page, $section)
 
     // Validasi data teks dan gambar.
     $validated = $request->validate([
-        'content' => ['required', 'array'],
+        'content' => ['nullable', 'array'],
 
         'hero_image' => [
             'nullable',
@@ -209,6 +237,14 @@ public function saveDraft(Request $request, $page, $section)
             'mimes:jpg,jpeg,png,webp',
             'max:5120',
         ],
+    ], [
+        '*.image' => 'File harus berupa gambar.',
+        '*.mimes' => 'Gambar harus berformat JPG, PNG, atau WEBP.',
+        '*.max' => 'Ukuran gambar maksimal 5 MB.',
+        '*.uploaded' => 'Gambar gagal diunggah, ukurannya terlalu besar.',
+        'gallery_images.*.image' => 'File galeri harus berupa gambar.',
+        'gallery_images.*.mimes' => 'Foto galeri harus berformat JPG, PNG, atau WEBP.',
+        'gallery_images.*.max' => 'Ukuran foto galeri maksimal 5 MB.',
     ]);
 
     $konten = BerandaKonten::where('section', $section)
@@ -220,7 +256,7 @@ public function saveDraft(Request $request, $page, $section)
     $content = array_merge(
         $konten->published_content ?? [],
         $konten->draft_content ?? [],
-        $validated['content']
+        $validated['content'] ?? []
     );
 
     // Upload gambar Hero bawaan.
@@ -255,9 +291,38 @@ public function saveDraft(Request $request, $page, $section)
         'draft_content' => $content,
     ]);
 
+    // Tombol "Terbitkan": yang baru diketik disimpan dulu, lalu langsung diterbitkan
+    if ($request->input('aksi') === 'terbit') {
+        return $this->publish($page, $section);
+    }
+
     return redirect()
         ->route('admin.beranda.edit', [$page, $section])
         ->with('success', 'Draft berhasil disimpan.');
+    }
+
+    /** Simpan urutan bagian setelah diseret. */
+    public function reorder(Request $request, $page)
+    {
+        abort_unless(array_key_exists($page, $this->pages), 404);
+
+        $validated = $request->validate([
+            'urutan' => ['required', 'array'],
+            'urutan.*' => ['string', 'distinct'],
+        ]);
+
+        // Hanya bagian yang memang ada di halaman ini; yang tidak dikirim ditaruh di belakang
+        $ada = array_keys($this->getSections($page));
+        $urutan = array_values(array_intersect($validated['urutan'], $ada));
+        $urutan = array_merge($urutan, array_diff($ada, $urutan));
+
+        foreach ($urutan as $posisi => $section) {
+            BerandaKonten::where('page_slug', $page)
+                ->where('section', $section)
+                ->update(['sort_order' => $posisi]);
+        }
+
+        return response()->json(['pesan' => 'Urutan bagian tersimpan.']);
     }
 
 
