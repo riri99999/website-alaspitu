@@ -13,6 +13,13 @@ class GoogleController extends Controller
     // Mengarahkan pengguna ke Google
     public function redirectToGoogle()
     {
+        // Kunci Google belum diisi di .env, jadi tombolnya belum bisa dipakai
+        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret'))) {
+            return redirect('/login')->withErrors([
+                'email' => 'Login Google belum aktif. Silakan masuk dengan email dan kata sandi.',
+            ]);
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
