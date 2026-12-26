@@ -16,9 +16,18 @@ class Pembayaran extends Model
         'jumlah',
         'bukti_bayar',
         'status',
+        'catatan_admin',
         'tanggal_bayar',
         'tanggal_verifikasi',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_bayar' => 'datetime',
+            'tanggal_verifikasi' => 'datetime',
+        ];
+    }
 
     public function pesanan(): BelongsTo
     {

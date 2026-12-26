@@ -1,4 +1,3 @@
-
 @php
     $bulanIndonesia = [
         1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
@@ -8,6 +7,7 @@
     ];
 
     $tanggalKunjungan = $pesanan->tanggal_kunjungan;
+
     $tanggalLabel = $tanggalKunjungan
         ? $tanggalKunjungan->format('d') . ' ' .
           $bulanIndonesia[(int) $tanggalKunjungan->format('n')] . ' ' .
@@ -24,25 +24,25 @@
         ->values()
         ->implode(', ');
 
-    $statusPembayaran = $pesanan->pembayaran?->status;
-    $metodePembayaran = $pesanan->pembayaran?->metode;
+$statusPembayaran = $pesanan->pembayaran?->status;
+$metodePembayaran = $pesanan->pembayaran?->metode;
 
-    $pembayaranBerhasil = $statusPembayaran === 'diterima'
-        || $pesanan->status === 'terkonfirmasi';
+$pembayaranBerhasil = $statusPembayaran === 'diterima'
+    || $pesanan->status === 'terkonfirmasi';
 
-    $pembayaranDitolak = $statusPembayaran === 'ditolak';
-    $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
+$pembayaranDitolak = $statusPembayaran === 'ditolak';
+$bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
 
     if ($pembayaranBerhasil) {
         $statusLabel = 'Pembayaran Terverifikasi';
         $judulStatus = 'Pembayaran Berhasil!';
         $deskripsiStatus = 'Terima kasih telah melakukan pemesanan. E-Ticket kamu sudah siap digunakan.';
-        $catatanInformasi = 'Simpan kode booking dan tunjukkan kepada petugas saat memasuki wahana.';
+        $catatanInformasi = 'Simpan QR Code booking dan tunjukkan kepada petugas saat memasuki wahana.';
     } elseif ($pembayaranDitolak) {
         $statusLabel = 'Pembayaran Ditolak';
-        $judulStatus = 'Pembayaran Perlu Diperiksa';
-        $deskripsiStatus = 'Bukti pembayaran belum dapat diterima. Silakan hubungi petugas Alas Pitu untuk bantuan.';
-        $catatanInformasi = 'Simpan kode booking dan hubungi petugas Alas Pitu untuk menyelesaikan pembayaran.';
+        $judulStatus = 'Bukti Pembayaran Ditolak';
+        $deskripsiStatus = 'Maaf, bukti pembayaran yang kamu kirim belum dapat kami verifikasi. Silakan unggah ulang bukti pembayaran yang benar.';
+        $catatanInformasi = 'Silakan periksa kembali bukti pembayaran dan unggah ulang agar pesanan dapat diproses.';
     } elseif ($bayarDiLoket) {
         $statusLabel = 'Bayar di Loket';
         $judulStatus = 'Pemesanan Berhasil!';
@@ -50,10 +50,14 @@
         $catatanInformasi = 'Tunjukkan kode booking kepada petugas loket untuk menyelesaikan pembayaran.';
     } else {
         $statusLabel = 'Menunggu Verifikasi';
-        $judulStatus = 'Pemesanan Berhasil!';
-        $deskripsiStatus = 'Bukti pembayaran sudah diterima dan sedang menunggu verifikasi petugas.';
-        $catatanInformasi = 'Simpan kode booking ini. Pesanan dapat digunakan setelah pembayaran terverifikasi.';
+        $judulStatus = 'Bukti Pembayaran Diterima';
+        $deskripsiStatus = 'Terima kasih! Bukti pembayaranmu sudah diterima dan sedang diperiksa oleh petugas.';
+        $catatanInformasi = 'Simpan kode booking. QR Code dapat digunakan setelah pembayaran terverifikasi.';
     }
+
+    $qrPayload = $pembayaranBerhasil
+        ? $pesanan->kode_booking
+        : 'PENDING-' . $pesanan->kode_booking;
 @endphp
 
 <!DOCTYPE html>
@@ -62,10 +66,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#205b3e">
+
     <title>{{ $judulStatus }} | Alas Pitu</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
@@ -75,17 +81,13 @@
             --green-soft: #dce9d9;
             --cream: #fffdf2;
             --yellow: #ffc400;
+            --red: #ef4141;
             --text: #292d2a;
             --muted: #777d77;
-            --white: #fff;
         }
 
         * {
             box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
         }
 
         body {
@@ -96,7 +98,6 @@
             background: var(--cream);
             color: var(--text);
             font-family: 'Plus Jakarta Sans', sans-serif;
-            line-height: 1.5;
         }
 
         a {
@@ -109,76 +110,72 @@
         }
 
         /* HERO */
+
         .hero {
             position: relative;
-            min-height: 352px;
+            min-height: 350px;
             overflow: hidden;
-            background: url("{{ asset('images/hero-alas-pitu.webp') }}") center 48% / cover no-repeat;
+            background: url("{{ asset('images/hero-alas-pitu.webp') }}")
+                center 48% / cover no-repeat;
         }
 
         .hero::before {
+            content: '';
             position: absolute;
             inset: 0;
-            content: '';
             background: linear-gradient(
                 90deg,
-                rgba(255, 239, 185, .96) 0%,
-                rgba(255, 239, 185, .83) 36%,
-                rgba(255, 239, 185, .42) 62%,
-                rgba(255, 239, 185, .05) 100%
+                rgba(255,239,185,.96),
+                rgba(255,239,185,.78) 48%,
+                rgba(255,239,185,.08)
             );
         }
 
         .hero-inner {
             position: relative;
-            z-index: 1;
             width: min(1000px, calc(100% - 40px));
-            min-height: 352px;
-            margin: 0 auto;
-            padding: 58px 22px 30px;
+            min-height: 350px;
+            margin: auto;
+            padding: 55px 20px 30px;
         }
 
         .back-link {
             display: inline-flex;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 52px;
+            gap: 12px;
+            margin-bottom: 48px;
             color: var(--green);
-            font-size: 18px;
-            font-weight: 500;
+            font-size: 17px;
         }
 
         .back-link svg {
-            width: 24px;
-            height: 24px;
+            width: 23px;
+            height: 23px;
         }
 
         .hero-label {
             display: inline-block;
-            margin-bottom: 10px;
             padding: 5px 14px;
             border-radius: 30px;
             background: var(--yellow);
-            color: #31543d;
-            font-size: 14px;
+            color: var(--green);
+            font-size: 13px;
         }
 
         .hero h1 {
-            margin: 0;
+            margin: 10px 0 5px;
             color: var(--green);
             font-size: 31px;
-            font-weight: 700;
-            letter-spacing: -.8px;
-            line-height: 1.2;
         }
 
         .hero p {
-            margin: 8px 0 0;
+            margin: 0;
             color: #31543d;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         /* PROGRESS */
+
         .progress {
             position: relative;
             z-index: 2;
@@ -187,34 +184,30 @@
             justify-content: space-between;
             gap: 14px;
             width: min(614px, calc(100% - 32px));
-            min-height: 62px;
-            margin: -31px auto 0;
-            padding: 12px 30px;
+            margin: -30px auto 0;
+            padding: 12px 25px;
             border-radius: 10px;
             background: white;
-            box-shadow: 0 3px 9px rgba(40, 58, 43, .15);
+            box-shadow: 0 3px 9px rgba(40,58,43,.15);
         }
 
         .step {
             display: flex;
             align-items: center;
-            gap: 12px;
-            color: #999a91;
-            font-size: 13px;
+            gap: 10px;
+            color: #999;
+            font-size: 12px;
             white-space: nowrap;
         }
 
         .step-number {
-            display: inline-flex;
-            flex: 0 0 36px;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
             border-radius: 50%;
-            background: #d3d3ca;
-            color: #85867e;
-            font-size: 16px;
+            background: #d3d3d3;
+            color: #777;
         }
 
         .step.active {
@@ -229,85 +222,45 @@
 
         .step-divider {
             width: 1px;
-            height: 34px;
-            background: #d5d2c8;
+            height: 30px;
+            background: #ddd;
         }
 
-        /* MAIN CARD */
+        /* MAIN */
+
         .main-wrap {
             width: min(1000px, calc(100% - 40px));
-            margin: 52px auto 118px;
+            margin: 52px auto 100px;
         }
 
         .confirmation-card {
             display: grid;
-            grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-            align-items: stretch;
-            gap: 38px;
-            padding: 52px 48px;
+            grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+            gap: 35px;
+            padding: 45px;
             border: 1px solid #e8e5d9;
             border-radius: 12px;
             background: white;
-            box-shadow: 0 5px 18px rgba(35, 66, 54, .18);
+            box-shadow: 0 5px 18px rgba(35,66,54,.18);
         }
 
-        /* SUCCESS PANEL */
+        /* LEFT STATUS */
+
         .success-panel {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             min-width: 0;
-            padding: 8px 28px 8px 0;
+            padding-right: 28px;
             border-right: 1px solid #dedfd9;
             text-align: center;
         }
 
-        .success-art {
-            position: relative;
-            display: grid;
-            place-items: center;
-            width: 190px;
-            height: 160px;
-            margin-bottom: 16px;
-        }
-
-        .success-art .confetti {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .success-art .success-check {
-            position: relative;
-            z-index: 1;
-            width: 130px;
-            height: 130px;
-            object-fit: contain;
-        }
-
-        .success-panel h2 {
-            margin: 0 0 5px;
-            color: #262a27;
-            font-size: 20px;
-            font-weight: 800;
-            line-height: 1.35;
-        }
-
-        .success-description {
-            max-width: 340px;
-            margin: 0;
-            color: #646b65;
-            font-size: 12px;
-            line-height: 1.6;
-        }
-
         .status-pill {
             display: inline-block;
-            margin-top: 10px;
-            padding: 5px 10px;
+            margin-bottom: 15px;
+            padding: 5px 12px;
             border-radius: 30px;
             background: #eef3e9;
             color: var(--green);
@@ -316,7 +269,7 @@
         }
 
         .status-pill.pending {
-            background: #fff2cc;
+            background: #fff0bd;
             color: #8b6815;
         }
 
@@ -325,58 +278,161 @@
             color: #a33a2e;
         }
 
+        .status-icon {
+            display: grid;
+            place-items: center;
+            width: 125px;
+            height: 125px;
+            margin-bottom: 18px;
+            border-radius: 50%;
+        }
+
+        .status-icon svg {
+            width: 70px;
+            height: 70px;
+        }
+
+        .status-icon.pending {
+            background: var(--yellow);
+            color: white;
+        }
+
+        .status-icon.rejected {
+            background: var(--red);
+            color: white;
+        }
+
+        .status-icon.success {
+            position: relative;
+            background: var(--green-soft);
+        }
+
+        .status-icon.success img {
+            position: relative;
+            z-index: 1;
+            width: 105px;
+            height: 105px;
+            object-fit: contain;
+        }
+
+        .success-panel h2 {
+            margin: 0 0 7px;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .success-description {
+            max-width: 330px;
+            margin: 0;
+            color: #646b65;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        /* PROOF INFORMATION */
+
+        .proof-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: min(100%, 285px);
+            min-height: 58px;
+            margin: 20px 0;
+            padding: 10px 12px;
+            border: 1px solid #b9cbbd;
+            border-radius: 8px;
+            background: white;
+            text-align: left;
+        }
+
+        .proof-icon {
+            display: grid;
+            flex: 0 0 38px;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 7px;
+            background: var(--green-soft);
+        }
+
+        .proof-icon img {
+            width: 21px;
+            height: 21px;
+            object-fit: contain;
+        }
+
+        .proof-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .proof-copy strong {
+            color: var(--green);
+            font-size: 10px;
+        }
+
+        .proof-copy small {
+            color: #888;
+            font-size: 9px;
+        }
+
         /* BOOKING CODE */
+
         .booking-code-box {
-            width: min(100%, 255px);
-            margin: 18px 0 28px;
-            padding: 8px 14px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: min(100%, 275px);
+            margin: 20px 0 28px;
+            padding: 10px 14px;
             border-radius: 6px;
             background: var(--green-soft);
             color: var(--green);
         }
 
-        .booking-code-label {
-            display: block;
-            margin-bottom: 1px;
-            font-size: 11px;
-            font-weight: 700;
+        .booking-code-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
         }
 
-        .booking-code-value {
-            display: inline-block;
-            max-width: calc(100% - 34px);
+        .booking-code-content small {
+            font-size: 10px;
+        }
+
+        .booking-code-content strong {
             overflow-wrap: anywhere;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
-            letter-spacing: .2px;
-            vertical-align: middle;
         }
 
         .copy-button {
-            display: inline-grid;
+            display: grid;
             place-items: center;
-            width: 27px;
-            height: 27px;
-            margin-left: 3px;
+            width: 30px;
+            height: 30px;
             padding: 0;
             border: 0;
             border-radius: 5px;
             background: transparent;
             color: var(--green);
             cursor: pointer;
-            vertical-align: middle;
         }
 
         .copy-button:hover {
-            background: rgba(32, 91, 62, .1);
+            background: rgba(32,91,62,.12);
         }
 
         .copy-button svg {
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
         }
 
         /* BUTTONS */
+
         .actions {
             display: flex;
             justify-content: center;
@@ -389,7 +445,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
+            gap: 8px;
             min-height: 39px;
             padding: 9px 16px;
             border: 1px solid transparent;
@@ -397,11 +453,7 @@
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            transition: background .18s ease, transform .18s ease;
-        }
-
-        .button:hover {
-            transform: translateY(-1px);
+            transition: .2s;
         }
 
         .button img {
@@ -429,10 +481,11 @@
             background: #f2f7f1;
         }
 
-        /* DETAIL PANEL */
+        /* RIGHT DETAIL */
+
         .detail-panel {
             min-width: 0;
-            padding: 16px 0 0;
+            padding-top: 12px;
         }
 
         .detail-card {
@@ -445,9 +498,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            min-height: 43px;
-            padding: 10px 22px;
+            gap: 10px;
+            padding: 12px 18px;
             background: var(--green);
             color: white;
         }
@@ -455,21 +507,18 @@
         .detail-card-header h3 {
             margin: 0;
             font-size: 14px;
-            font-weight: 700;
         }
 
         .visit-date {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             gap: 7px;
-            color: #f5f4e9;
-            font-size: 9px;
-            white-space: nowrap;
+            font-size: 10px;
         }
 
         .visit-date img {
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             object-fit: contain;
         }
 
@@ -477,15 +526,104 @@
             padding: 22px;
         }
 
+        /* QR LAYOUT */
+
+        .booking-details-layout {
+            display: grid;
+            grid-template-columns: 155px minmax(0,1fr);
+            align-items: center;
+            gap: 18px;
+        }
+
+        .booking-qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding-right: 15px;
+            border-right: 1px solid #dedfd9;
+            text-align: center;
+        }
+
+        .qr-frame {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 145px;
+            height: 145px;
+            padding: 5px;
+            overflow: hidden;
+            background: white;
+        }
+
+        #booking-qrcode,
+        #booking-qrcode canvas,
+        #booking-qrcode img {
+            display: block;
+            width: 135px !important;
+            height: 135px !important;
+        }
+
+        .qr-frame.is-blurred #booking-qrcode canvas,
+        .qr-frame.is-blurred #booking-qrcode img {
+            filter: blur(5px);
+            opacity: .55;
+        }
+
+        .qr-overlay {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.4);
+            color: #795b12;
+            font-size: 10px;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .qr-title {
+            color: #59625b;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .qr-booking-code {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .qr-frame-rejected {
+            border: 1px dashed #78917e;
+            border-radius: 8px;
+            background: white;
+            color: var(--green);
+        }
+
+        .qr-frame-rejected svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        .qr-locked-label {
+            color: #777;
+            font-size: 10px;
+        }
+
+        /* DETAIL ROW */
+
         .detail-list {
             min-width: 0;
         }
 
         .detail-row {
             display: grid;
-            grid-template-columns: 18px minmax(105px, .85fr) minmax(0, 1fr);
+            grid-template-columns: 17px minmax(75px,.85fr) minmax(0,1fr);
             align-items: center;
-            gap: 9px;
+            gap: 7px;
             min-height: 42px;
             border-bottom: 1px solid #e5e6e2;
             color: #626862;
@@ -506,41 +644,43 @@
             overflow-wrap: anywhere;
             color: #414741;
             font-size: 10px;
-            font-weight: 600;
             text-align: right;
         }
 
         .detail-row.total-row strong {
-            color: #3c423d;
             font-size: 13px;
             font-weight: 800;
         }
 
+        /* INFORMATION */
+
         .status-note {
             display: flex;
-            align-items: flex-start;
             gap: 10px;
-            margin-top: 24px;
+            margin-top: 22px;
             padding: 11px 13px;
             border-radius: 6px;
             background: var(--green-soft);
             color: #526d55;
             font-size: 10px;
-            line-height: 1.55;
+            line-height: 1.5;
         }
 
         .status-note img {
             flex: 0 0 16px;
             width: 16px;
             height: 16px;
-            margin-top: 1px;
             object-fit: contain;
         }
+       .status-note.rejected-note {
+        background: #dce9d9;
+        color: #526d55;
+}
 
         /* FOOTER */
+
         .site-footer {
             display: flex;
-            align-items: flex-start;
             justify-content: center;
             flex-wrap: wrap;
             gap: 55px;
@@ -564,20 +704,18 @@
 
         .footer-brand p {
             max-width: 190px;
-            margin: 0;
             line-height: 1.5;
         }
 
         .footer-links {
             display: flex;
-            gap: 65px;
+            gap: 55px;
         }
 
         .footer-links strong {
             display: block;
             margin-bottom: 12px;
             color: var(--yellow);
-            font-weight: 600;
         }
 
         .footer-links a {
@@ -586,15 +724,10 @@
             color: white;
         }
 
-        .footer-links a:hover {
-            color: var(--yellow);
-        }
-
         .social-icons {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-top: 8px;
         }
 
         .social-icons img {
@@ -611,23 +744,28 @@
         }
 
         /* RESPONSIVE */
+
         @media (max-width: 900px) {
             .confirmation-card {
-                gap: 28px;
-                padding: 42px 30px;
+                gap: 25px;
+                padding: 32px 25px;
             }
 
-            .success-panel {
-                padding-right: 24px;
+            .booking-details-layout {
+                grid-template-columns: 125px minmax(0,1fr);
+                gap: 12px;
             }
 
-            .detail-card-body {
-                padding: 20px 16px;
+            .qr-frame {
+                width: 120px;
+                height: 120px;
             }
 
-            .detail-row {
-                grid-template-columns: 17px minmax(90px, .8fr) minmax(0, 1fr);
-                gap: 7px;
+            #booking-qrcode,
+            #booking-qrcode canvas,
+            #booking-qrcode img {
+                width: 110px !important;
+                height: 110px !important;
             }
         }
 
@@ -643,53 +781,40 @@
 
             .back-link {
                 margin-bottom: 40px;
-                font-size: 16px;
             }
 
             .hero h1 {
                 font-size: 26px;
             }
 
-            .hero p {
-                max-width: 330px;
-                font-size: 12px;
-            }
-
             .progress {
-                margin-bottom: 0;
-                padding: 10px 13px;
-                gap: 8px;
+                padding: 10px;
+                gap: 7px;
             }
 
             .step {
-                gap: 7px;
-                font-size: 10px;
+                gap: 6px;
+                font-size: 9px;
             }
 
             .step-number {
-                width: 30px;
-                height: 30px;
-                flex-basis: 30px;
-                font-size: 13px;
-            }
-
-            .step-divider {
-                height: 28px;
+                width: 29px;
+                height: 29px;
             }
 
             .main-wrap {
                 width: calc(100% - 28px);
-                margin: 32px auto 65px;
+                margin: 32px auto 60px;
             }
 
             .confirmation-card {
                 grid-template-columns: 1fr;
                 gap: 25px;
-                padding: 30px 22px;
+                padding: 28px 20px;
             }
 
             .success-panel {
-                padding: 0 0 28px;
+                padding: 0 0 25px;
                 border-right: 0;
                 border-bottom: 1px solid #dedfd9;
             }
@@ -698,62 +823,45 @@
                 padding-top: 0;
             }
 
-            .site-footer {
-                justify-content: flex-start;
-                gap: 28px;
-                padding: 38px 8%;
+            .booking-details-layout {
+                grid-template-columns: 1fr;
             }
 
-            .footer-brand {
+            .booking-qr-section {
+                padding: 0 0 18px;
+                border-right: 0;
+                border-bottom: 1px solid #dedfd9;
+            }
+
+            .site-footer {
+                justify-content: flex-start;
+                gap: 25px;
+                padding: 35px 8%;
+            }
+
+            .footer-brand,
+            .footer-links {
                 width: 100%;
             }
 
             .footer-links {
-                width: 100%;
                 justify-content: space-between;
-                gap: 18px;
+                gap: 15px;
             }
         }
 
         @media (max-width: 420px) {
-            .progress {
-                padding: 9px 8px;
-            }
-
-            .step {
-                gap: 5px;
-                font-size: 9px;
-            }
-
-            .step-number {
-                width: 27px;
-                height: 27px;
-                flex-basis: 27px;
-            }
-
             .confirmation-card {
-                padding: 26px 15px;
-            }
-
-            .detail-card-header {
-                padding: 10px 13px;
-            }
-
-            .detail-card-header h3 {
-                font-size: 12px;
-            }
-
-            .visit-date {
-                font-size: 8px;
+                padding: 23px 14px;
             }
 
             .detail-card-body {
-                padding: 20px 14px;
+                padding: 15px 10px;
             }
 
             .detail-row {
-                grid-template-columns: 16px minmax(76px, .8fr) minmax(0, 1.2fr);
-                gap: 6px;
+                grid-template-columns: 15px minmax(65px,.8fr) minmax(0,1.2fr);
+                gap: 5px;
                 font-size: 9px;
             }
 
@@ -774,16 +882,10 @@
             }
         }
 
-        /* PRINT / DOWNLOAD */
         @media print {
             @page {
                 size: A4 landscape;
                 margin: 10mm;
-            }
-
-            body {
-                min-height: auto;
-                background: white;
             }
 
             .hero,
@@ -793,27 +895,17 @@
                 display: none !important;
             }
 
+            body {
+                background: white;
+            }
+
             .main-wrap {
                 width: 100%;
                 margin: 0;
             }
 
             .confirmation-card {
-                grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-                gap: 25px;
-                padding: 24px;
-                border: 1px solid #ddd;
                 box-shadow: none;
-                break-inside: avoid;
-            }
-
-            .success-panel {
-                border-right: 1px solid #dedfd9;
-                border-bottom: 0;
-                padding-right: 20px;
-            }
-
-            .status-note {
                 break-inside: avoid;
             }
         }
@@ -826,20 +918,18 @@
     <header class="hero">
         <div class="hero-inner">
 
-            <a href="{{ route('pemesanan.create') }}" class="back-link">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}" class="back-link">
+                <svg viewBox="0 0 24 24" fill="none">
                     <path d="M15 4L7 12L15 20"
                         stroke="currentColor"
                         stroke-width="2.4"
                         stroke-linecap="round"
                         stroke-linejoin="round"/>
                 </svg>
-                <span>Kembali</span>
+                Kembali
             </a>
 
-            <div>
-                <span class="hero-label">Event / Pemesanan</span>
-            </div>
+            <span class="hero-label">Event / Pemesanan</span>
 
             <h1>Pemesanan Alas Pitu</h1>
             <p>Pilih pengalaman seru dan pesan kunjunganmu dengan mudah.</p>
@@ -864,34 +954,69 @@
 
         <span class="step-divider"></span>
 
-        <div class="step active" aria-current="step">
+        <div class="step active">
             <span class="step-number">3</span>
             <span>Konfirmasi</span>
         </div>
 
     </nav>
 
-    <!-- MAIN CONTENT -->
+    <!-- MAIN -->
     <main class="main-wrap">
 
         <section class="confirmation-card">
 
-            <!-- LEFT: SUCCESS -->
+            <!-- LEFT: STATUS -->
             <div class="success-panel">
 
-                <div class="success-art">
-                    <img
-                        src="{{ asset('images/konfirmasi/confetti.webp') }}"
-                        class="confetti"
-                        alt=""
-                    >
+                <span class="status-pill {{ $pembayaranDitolak ? 'rejected' : ((!$pembayaranBerhasil && !$bayarDiLoket) ? 'pending' : '') }}">
+                    {{ $statusLabel }}
+                </span>
 
-                    <img
-                        src="{{ asset('images/konfirmasi/success-check.webp') }}"
-                        class="success-check"
-                        alt="Berhasil"
-                    >
-                </div>
+                @if ($pembayaranBerhasil)
+
+                    <div class="status-icon success">
+                        <img
+                            src="{{ asset('images/konfirmasi/success-check.webp') }}"
+                            alt="Pembayaran berhasil"
+                        >
+                    </div>
+
+                @elseif ($pembayaranDitolak)
+
+                    <div class="status-icon rejected">
+                        <svg viewBox="0 0 100 100" fill="none">
+                            <path
+                                d="M27 27L73 73M73 27L27 73"
+                                stroke="white"
+                                stroke-width="8"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                @else
+
+                    <div class="status-icon pending">
+                        <svg viewBox="0 0 100 100" fill="none">
+                            <circle
+                                cx="50"
+                                cy="50"
+                                r="30"
+                                stroke="white"
+                                stroke-width="7"
+                            />
+                            <path
+                                d="M50 32V51L64 60"
+                                stroke="white"
+                                stroke-width="7"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </div>
+
+                @endif
 
                 <h2>{{ $judulStatus }}</h2>
 
@@ -899,36 +1024,60 @@
                     {{ $deskripsiStatus }}
                 </p>
 
-                <span class="status-pill {{ $pembayaranDitolak ? 'rejected' : ((!$pembayaranBerhasil && !$bayarDiLoket) ? 'pending' : '') }}">
-                    {{ $statusLabel }}
-                </span>
+                @if (!$bayarDiLoket)
+
+                    <div class="proof-card">
+
+                        <span class="proof-icon">
+                            <img
+                                src="{{ asset('images/gallery.png') }}"
+                                alt=""
+                            >
+                        </span>
+
+                        <span class="proof-copy">
+
+                            <strong>
+                                {{ $pembayaranDitolak ? 'Bukti pembayaran ditolak' : 'Bukti pembayaran diterima' }}
+                            </strong>
+
+                            <small>
+                                {{ $pembayaranDitolak
+                                    ? 'Silakan unggah ulang bukti pembayaran'
+                                    : 'Informasi pembayaran pesanan' }}
+                            </small>
+
+                        </span>
+
+                    </div>
+
+                @endif
 
                 <!-- BOOKING CODE -->
                 <div class="booking-code-box">
 
-                    <span class="booking-code-label">
-                        Kode Booking
-                    </span>
+                    <div class="booking-code-content">
+                        <small>Kode Booking</small>
 
-                    <span class="booking-code-value" id="kode-booking">
-                        {{ $pesanan->kode_booking }}
-                    </span>
+                        <strong id="kode-booking">
+                            {{ $pesanan->kode_booking }}
+                        </strong>
+                    </div>
 
                     <button
                         type="button"
                         class="copy-button"
                         id="copy-booking"
-                        aria-label="Salin kode booking"
                         title="Salin kode booking"
+                        aria-label="Salin kode booking"
                     >
                         <svg viewBox="0 0 24 24" fill="none">
                             <rect
-                                x="8" y="8" width="12" height="13"
+                                x="8" y="8" width="12" height="12"
                                 rx="2"
                                 stroke="currentColor"
                                 stroke-width="1.8"
                             />
-
                             <path
                                 d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v11A1.5 1.5 0 0 0 5.5 18H8"
                                 stroke="currentColor"
@@ -942,33 +1091,60 @@
                 <!-- BUTTONS -->
                 <div class="actions">
 
-                    <button
-                        type="button"
-                        class="button button-primary"
-                        id="download-ticket"
-                    >
-                        <img
-                            src="{{ asset('images/konfirmasi/download.png') }}"
-                            alt=""
-                        >
+                    @if ($pembayaranDitolak)
 
-                        {{ $pembayaranBerhasil ? 'Download E-Ticket' : 'Download Bukti Pesanan' }}
-                    </button>
+                        <a
+                            href="{{ route('pemesanan.unggah-ulang', $pesanan->kode_booking) }}"
+                            class="button button-primary"
+                        >
+                            <img
+                                src="{{ asset('images/upload.png') }}"
+                                alt=""
+                            >
+                            Unggah Ulang Bukti
+                        </a>
+
+                    @elseif ($pembayaranBerhasil)
+
+                        <button
+                            type="button"
+                            class="button button-primary"
+                            id="download-ticket"
+                        >
+                            <img
+                                src="{{ asset('images/konfirmasi/download.png') }}"
+                                alt=""
+                            >
+                            Download E-Ticket
+                        </button>
+
+                    @else
+
+                        <a
+                            href="{{ route('pemesanan.sukses', $pesanan->kode_booking) }}"
+                            class="button button-primary"
+                        >
+                            Lihat Status
+                        </a>
+
+                    @endif
 
                     <a href="{{ url('/') }}" class="button button-outline">
+
                         <img
                             src="{{ asset('images/konfirmasi/home.png') }}"
                             alt=""
                         >
 
                         Kembali ke Beranda
+
                     </a>
 
                 </div>
 
             </div>
 
-            <!-- RIGHT: ORDER DETAILS -->
+            <!-- RIGHT: DETAIL PESANAN -->
             <div class="detail-panel">
 
                 <section class="detail-card">
@@ -990,143 +1166,184 @@
 
                     <div class="detail-card-body">
 
-                        <div class="detail-list">
+                        <div class="booking-details-layout">
 
-                            <!-- NAMA PEMESAN -->
-                            <div class="detail-row">
+                            <!-- QR BOOKING -->
+                            <div class="booking-qr-section">
 
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <circle
-                                        cx="12" cy="8" r="3.5"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                    />
+                                @if ($pembayaranDitolak)
 
-                                    <path
-                                        d="M5 20c.5-3.2 3.2-5 7-5s6.5 1.8 7 5"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                        stroke-linecap="round"
-                                    />
-                                </svg>
+                                    <div class="qr-frame qr-frame-rejected">
 
-                                <span>Nama Pemesan</span>
+                                        <svg viewBox="0 0 24 24" fill="none">
+                                            <rect
+                                                x="5" y="10" width="14" height="11"
+                                                rx="2"
+                                                stroke="currentColor"
+                                                stroke-width="1.7"
+                                            />
 
-                                <strong>
-                                    {{ $pesanan->user?->nama ?? '-' }}
-                                </strong>
+                                            <path
+                                                d="M8 10V7a4 4 0 0 1 8 0v3"
+                                                stroke="currentColor"
+                                                stroke-width="1.7"
+                                            />
 
-                            </div>
+                                            <circle
+                                                cx="12" cy="15.5" r="1.2"
+                                                fill="currentColor"
+                                            />
+                                        </svg>
 
-                            <!-- WAHANA -->
-                            <div class="detail-row">
+                                    </div>
 
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <path
-                                        d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2v-13z"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                        stroke-linejoin="round"
-                                    />
+                                    <span class="qr-title">QR Code Booking</span>
 
-                                    <path
-                                        d="M9 4.5v13M15 6.5v13"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                    />
-                                </svg>
+                                    <span class="qr-locked-label">
+                                        Belum dapat digunakan
+                                    </span>
 
-                                <span>Wahana</span>
+                                @else
 
-                                <strong>
-                                    {{ $wahanaList ?: 'Alas Pitu' }}
-                                </strong>
+                                    <div class="qr-frame {{ $pembayaranBerhasil ? '' : 'is-blurred' }}">
 
-                            </div>
+                                        <div id="booking-qrcode"></div>
 
-                            <!-- TANGGAL -->
-                            <div class="detail-row">
+                                        @unless ($pembayaranBerhasil)
+                                            <span class="qr-overlay">
+                                                Menunggu<br>Verifikasi
+                                            </span>
+                                        @endunless
 
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <rect
-                                        x="3.5" y="5" width="17" height="16"
-                                        rx="2"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                    />
+                                    </div>
 
-                                    <path
-                                        d="M7.5 3v4M16.5 3v4M4 9.5h16"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                        stroke-linecap="round"
-                                    />
-                                </svg>
+                                    <span class="qr-title">QR Code Booking</span>
 
-                                <span>Tanggal</span>
+                                    <span class="qr-booking-code">
+                                        {{ $pesanan->kode_booking }}
+                                    </span>
 
-                                <strong>
-                                    {{ $tanggalLabel }}
-                                </strong>
+                                @endif
 
                             </div>
 
-                            <!-- JUMLAH TIKET -->
-                            <div class="detail-row">
+                            <!-- DETAIL LIST -->
+                            <div class="detail-list">
 
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <path
-                                        d="M4 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h16a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4H4z"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                    />
+                                <!-- NAMA PEMESAN -->
+                                <div class="detail-row">
 
-                                    <path
-                                        d="M12 8v2m0 4v2"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                        stroke-linecap="round"
-                                    />
-                                </svg>
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <circle
+                                            cx="12" cy="8" r="3.5"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                        <path
+                                            d="M5 20c.5-3.2 3.2-5 7-5s6.5 1.8 7 5"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                    </svg>
 
-                                <span>Jumlah Tiket</span>
+                                    <span>Nama Pemesan</span>
 
-                                <strong>
-                                    {{ number_format($jumlahTiket, 0, ',', '.') }} Tiket
-                                </strong>
+                                    <strong>
+                                        {{ $pesanan->user?->nama ?? '-' }}
+                                    </strong>
 
-                            </div>
+                                </div>
 
-                            <!-- TOTAL PEMBAYARAN -->
-                            <div class="detail-row total-row">
+                                <!-- WAHANA -->
+                                <div class="detail-row">
 
-                                <svg viewBox="0 0 24 24" fill="none">
-                                    <rect
-                                        x="3" y="4" width="18" height="16"
-                                        rx="2"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                    />
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path
+                                            d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2v-13z"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                        <path
+                                            d="M9 4.5v13M15 6.5v13"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                    </svg>
 
-                                    <circle
-                                        cx="12" cy="12" r="3.5"
-                                        stroke="currentColor"
-                                        stroke-width="1.7"
-                                    />
+                                    <span>Wahana</span>
 
-                                    <path
-                                        d="M7 8h.01M17 16h.01"
-                                        stroke="currentColor"
-                                        stroke-width="2.5"
-                                        stroke-linecap="round"
-                                    />
-                                </svg>
+                                    <strong>
+                                        {{ $wahanaList ?: 'Alas Pitu' }}
+                                    </strong>
 
-                                <span>Total Pembayaran</span>
+                                </div>
 
-                                <strong>
-                                    Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}
-                                </strong>
+                                <!-- TANGGAL -->
+                                <div class="detail-row">
+
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <rect
+                                            x="3.5" y="5" width="17" height="16"
+                                            rx="2"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                        <path
+                                            d="M7.5 3v4M16.5 3v4M4 9.5h16"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                    </svg>
+
+                                    <span>Tanggal</span>
+
+                                    <strong>{{ $tanggalLabel }}</strong>
+
+                                </div>
+
+                                <!-- JUMLAH TIKET -->
+                                <div class="detail-row">
+
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path
+                                            d="M4 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h16a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4H4z"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                    </svg>
+
+                                    <span>Jumlah Tiket</span>
+
+                                    <strong>
+                                        {{ number_format($jumlahTiket, 0, ',', '.') }} Tiket
+                                    </strong>
+
+                                </div>
+
+                                <!-- TOTAL -->
+                                <div class="detail-row total-row">
+
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <rect
+                                            x="3" y="4" width="18" height="16"
+                                            rx="2"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                        <circle
+                                            cx="12" cy="12" r="3.5"
+                                            stroke="currentColor"
+                                            stroke-width="1.7"
+                                        />
+                                    </svg>
+
+                                    <span>Total Pembayaran</span>
+
+                                    <strong>
+                                        Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}
+                                    </strong>
+
+                                </div>
 
                             </div>
 
@@ -1137,7 +1354,7 @@
                 </section>
 
                 <!-- INFORMATION -->
-                <div class="status-note" role="status">
+                <div class="status-note {{ $pembayaranDitolak ? 'rejected-note' : '' }}">
 
                     <img
                         src="{{ asset('images/konfirmasi/info-circle.png') }}"
@@ -1173,22 +1390,18 @@
 
         </div>
 
-        <nav class="footer-links" aria-label="Navigasi footer">
+        <nav class="footer-links">
 
             <div>
                 <strong>Beranda</strong>
-
                 <a href="{{ url('/') }}">Beranda</a>
-                <a href="{{ route('pemesanan.create') }}">Event</a>
+                <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}">Event</a>
                 <a href="{{ url('/') }}#contact">Contact</a>
             </div>
 
             <div>
                 <strong>Tentang Kami</strong>
-
-                <a href="{{ url('/') }}#tentang">
-                    Tentang Alas Pitu
-                </a>
+                <a href="{{ url('/') }}#tentang">Tentang Alas Pitu</a>
             </div>
 
             <div>
@@ -1212,6 +1425,7 @@
                     >
 
                 </div>
+
             </div>
 
         </nav>
@@ -1222,16 +1436,42 @@
 
     </footer>
 
+    <!-- QR CODE LIBRARY -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <!-- JAVASCRIPT -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
+            // GENERATE QR CODE
+            const qrContainer = document.getElementById('booking-qrcode');
+
+            if (qrContainer && window.QRCode) {
+
+                new QRCode(qrContainer, {
+                    text: @json($qrPayload),
+                    width: 135,
+                    height: 135,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+            } else if (qrContainer) {
+
+                qrContainer.textContent = 'QR Code tidak dapat dimuat';
+
+            }
+
+            // COPY BOOKING CODE
             const copyButton = document.getElementById('copy-booking');
 
             copyButton?.addEventListener('click', async function () {
 
-                const codeElement = document.getElementById('kode-booking');
-                const code = codeElement?.textContent?.trim();
+                const code = document
+                    .getElementById('kode-booking')
+                    ?.textContent
+                    ?.trim();
 
                 if (!code) return;
 
@@ -1255,10 +1495,12 @@
                         document.execCommand('copy');
 
                         temporaryInput.remove();
+
                     }
 
-                    copyButton.title = 'Tersalin!';
-                    copyButton.style.background = 'rgba(32, 91, 62, .14)';
+                    copyButton.title = 'Kode booking berhasil disalin';
+
+                    copyButton.style.background = 'rgba(32,91,62,.15)';
 
                 } catch (error) {
 
@@ -1268,12 +1510,13 @@
 
             });
 
-            document.getElementById('download-ticket')?.addEventListener('click', function () {
-                window.print();
-            });
+            // DOWNLOAD / PRINT E-TICKET
+            document
+                .getElementById('download-ticket')
+                ?.addEventListener('click', function () {
+
+                    window.print();
+
+                });
 
         });
-    </script>
-
-</body>
-</html>

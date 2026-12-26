@@ -2,6 +2,11 @@
     $jumlahTiket = $pesanan->detailPesanan->sum('jumlah');
     $subtotalTiket = $pesanan->detailPesanan->sum('subtotal');
     $namaTiket = $pesanan->detailPesanan->first()?->tiket?->nama_tiket ?? 'Tiket Alas Pitu';
+    $kategoriTiket = $pesanan->detailPesanan->first()?->tiket?->kategori;
+
+$gambarTiket = $kategoriTiket === 'Premium'
+    ? 'images/tiket-premium.webp'
+    : 'images/kolam.png';
 
     $namaBulan = [
         1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
@@ -45,7 +50,7 @@
 <body>
 
 <header class="hero">
-    <a href="{{ route('pemesanan.create') }}" class="back">
+    <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}" class="back">
         ← &nbsp; Kembali
     </a>
 
@@ -221,7 +226,7 @@
             @enderror
             </div>
 
-            <a href="{{ route('pemesanan.create') }}" class="previous">
+            <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}" class="previous">
                 ← &nbsp; Sebelumnya
             </a>
 
@@ -232,7 +237,7 @@
             <h2>Ringkasan Pesanan</h2>
 
             <div class="ticket-preview">
-                <img src="{{ asset('images/kolam.png') }}" alt="Kolam Alas Pitu">
+                <img src="{{ asset($gambarTiket) }}" alt="{{ $namaTiket }}">/* RESPONSIVE */
                 <strong>{{ $namaTiket }}</strong>
             </div>
 
