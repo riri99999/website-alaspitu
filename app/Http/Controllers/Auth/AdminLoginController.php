@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminLoginController extends Controller
 {
-    // Menampilkan halaman login admin
+    // Admin dan customer memakai halaman login yang sama (/login)
     public function showLogin()
     {
-        return view('admin.login');
+        return redirect()->route('login');
     }
 
     // Proses login admin
