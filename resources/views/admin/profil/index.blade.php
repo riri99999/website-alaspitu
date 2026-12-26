@@ -138,7 +138,7 @@
                         @if ($errSandi->has('kata_sandi_lama')) <p class="field__error">{{ $errSandi->first('kata_sandi_lama') }}</p> @endif
                     </div>
 
-                    <div class="form-profil__grid">
+                    <div class="form-profil__grid form-profil__grid--sandi">
                         <div class="field field--kecil">
                             <label class="field__label" for="kata_sandi">Kata Sandi Baru</label>
                             <div class="input-sandi">
