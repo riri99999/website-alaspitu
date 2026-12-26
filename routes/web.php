@@ -90,6 +90,9 @@ Route::middleware('auth:web')->group(function () {
     Route::put('/profil-saya', [ProfileController::class, 'update'])
         ->name('profile.update');
 
+    Route::get('/profil-saya/foto', [ProfileController::class, 'photo'])
+        ->name('profile.photo');
+
     Route::post('/profil-saya/foto', [ProfileController::class, 'updatePhoto'])
         ->name('profile.photo.update');
 

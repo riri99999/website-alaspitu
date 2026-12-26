@@ -43,6 +43,14 @@ class ProfileController extends Controller
             ],
             'no_hp' => ['nullable', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max' => 'Nama lengkap maksimal 255 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email ini sudah dipakai akun lain.',
+            'no_hp.max' => 'No handphone maksimal 20 karakter.',
+            'alamat.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
         $user->update($validated);
@@ -65,6 +73,12 @@ class ProfileController extends Controller
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048',
             ],
+        ], [
+            'foto_profil.required' => 'Pilih foto terlebih dahulu.',
+            'foto_profil.image' => 'File harus berupa gambar.',
+            'foto_profil.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
+            'foto_profil.max' => 'Ukuran foto maksimal 2 MB.',
+            'foto_profil.uploaded' => 'Foto gagal diunggah. Ukuran foto maksimal 2 MB.',
         ]);
 
         /** @var User $user */
@@ -84,13 +98,23 @@ class ProfileController extends Controller
         return back()->with('success', 'Foto profil berhasil diperbarui.');
     }
 
+    /**
+     * Menampilkan foto profil milik sendiri, tanpa perlu `php artisan storage:link`.
+     */
+    public function photo()
+    {
+        $path = Auth::guard('web')->user()->foto_profil;
+
+        abort_unless($path && Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path);
+    }
+
 
     public function destroy(Request $request)
     {
         /** @var \App\Models\User $user */
         $user = Auth::guard('web')->user();
-
-        // lanjutkan kode lainnya
 
         // Hapus foto profil jika tersedia
         if ($user->foto_profil) {
@@ -109,17 +133,5 @@ class ProfileController extends Controller
 
         return redirect('/')
             ->with('success', 'Akun berhasil dihapus.');
-    }
-
-
-    public function logout(Request $request)
-    {
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/')
-            ->with('success', 'Kamu berhasil keluar dari akun.');
     }
 }

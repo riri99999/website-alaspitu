@@ -39,7 +39,7 @@
                         @if ($user->foto_profil)
                             <img
                                 id="profile-preview"
-                                src="{{ asset('storage/' . $user->foto_profil) }}"
+                                src="{{ route('profile.photo') }}?v={{ $user->updated_at?->timestamp }}"
                                 alt="Foto Profil"
                             >
                         @else
@@ -78,6 +78,10 @@
                         </form>
                     </div>
 
+                @error('foto_profil')
+                    <small class="error-text">{{ $message }}</small>
+                @enderror
+
                 <div class="profile-identity">
                     <h2>{{ $user->nama }}</h2>
                     <p>{{ $user->email }}</p>
@@ -86,10 +90,18 @@
                     </span>
                 </div>
 
-                <a href="#riwayat-pemesanan" class="history-button">
-                    <span>▤</span>
-                    Riwayat Pemesanan
-                </a>
+                {{-- Aktif otomatis setelah halaman riwayat (route pemesanan.riwayat) dibuat --}}
+                @if (Route::has('pemesanan.riwayat'))
+                    <a href="{{ route('pemesanan.riwayat') }}" class="history-button">
+                        <span>▤</span>
+                        Riwayat Pemesanan
+                    </a>
+                @else
+                    <span class="history-button is-disabled" title="Segera hadir">
+                        <span>▤</span>
+                        Riwayat Pemesanan
+                    </span>
+                @endif
             </aside>
 
             {{-- Kolom Kanan --}}

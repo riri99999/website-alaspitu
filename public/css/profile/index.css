@@ -226,6 +226,12 @@ body {
     transition: .2s;
 }
 
+.history-button.is-disabled {
+    opacity: .55;
+    cursor: default;
+    pointer-events: none;
+}
+
 .history-button:hover {
     background: #cbdcc9;
 }
