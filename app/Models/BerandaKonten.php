@@ -65,6 +65,7 @@ class BerandaKonten extends Model
             'address' => 'Jalan Raya Baturaden Karangmangu Central Java',
             'instagram' => '@alaspitu_baturraden',
             'tiktok' => '@alaspitubaturraden',
+            'whatsapp' => '082227727476',
             'maps_url' => 'https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden',
         ],
     ];

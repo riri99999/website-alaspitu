@@ -1106,6 +1106,7 @@
 
                     <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}"
                          alt="Lokasi"></a>
+                    @include('pengunjung.ikon-wa')
 
                 </div>
 
@@ -1119,5 +1120,6 @@
 
     </footer>
 
+@include('pengunjung.tombol-wa')
 </body>
 </html>

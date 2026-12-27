@@ -297,12 +297,12 @@ body {
 }
 
 .qr-image {
-    width: 115px;
-    height: 115px;
+    width: 240px;
+    height: auto;
     padding: 3px;
     object-fit: contain;
     background: white;
-    flex: 0 0 115px;
+    flex: 0 0 240px;
 }
 
 .qr-copy h3 {
@@ -676,10 +676,11 @@ footer {
     .copy-button { padding: 6px 8px; }
 
     .qr-image {
-        width: 100px;
-        height: 100px;
-        flex-basis: 100px;
+        width: 220px;
+        flex-basis: auto;
     }
+
+    .qr-details { flex-direction: column; align-items: flex-start; }
 
     .qr-copy h3,
     .qr-price { font-size: 14px; }

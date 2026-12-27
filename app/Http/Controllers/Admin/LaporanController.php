@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tiket;
+use App\Support\RingkasanPenjualan;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -45,7 +46,7 @@ class LaporanController extends Controller
         $dasar = $this->queryDasar($filter);
 
         $ringkasan = (clone $dasar)
-            ->selectRaw('COALESCE(SUM(detail_pesanan.subtotal), 0) as pendapatan')
+            ->selectRaw('COALESCE(SUM(' . RingkasanPenjualan::NILAI . '), 0) as pendapatan')
             ->selectRaw('COALESCE(SUM(detail_pesanan.jumlah), 0) as tiket_terjual')
             ->first();
 
@@ -161,7 +162,7 @@ class LaporanController extends Controller
             ->selectRaw('DATE(pesanan.created_at) as tanggal')
             ->addSelect('tiket.nama_tiket', 'detail_pesanan.harga_satuan')
             ->selectRaw('SUM(detail_pesanan.jumlah) as terjual')
-            ->selectRaw('SUM(detail_pesanan.subtotal) as total')
+            ->selectRaw('SUM(' . RingkasanPenjualan::NILAI . ') as total')
             ->groupByRaw('DATE(pesanan.created_at)')
             ->groupBy('detail_pesanan.tiket_id', 'tiket.nama_tiket', 'detail_pesanan.harga_satuan')
             ->orderByDesc('tanggal')
@@ -177,7 +178,7 @@ class LaporanController extends Controller
     {
         $perTanggal = (clone $dasar)
             ->selectRaw('DATE(pesanan.created_at) as tanggal')
-            ->selectRaw('SUM(detail_pesanan.subtotal) as total')
+            ->selectRaw('SUM(' . RingkasanPenjualan::NILAI . ') as total')
             ->groupByRaw('DATE(pesanan.created_at)')
             ->get();
 

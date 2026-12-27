@@ -1007,6 +1007,16 @@
 
                 </div>
 
+                @if ($pesanan->diskon_persen)
+                <div class="data-row">
+
+                    <span>Diskon Rombongan ({{ $pesanan->diskon_persen }}%)</span>
+
+                    <span>-{{ $rupiah($pesanan->nominalDiskon()) }}</span>
+
+                </div>
+                @endif
+
                 <div class="data-row">
 
                     <span>Biaya Lainnya</span>
@@ -1408,6 +1418,7 @@
 
                     <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}"
                          alt="Lokasi"></a>
+                    @include('pengunjung.ikon-wa')
 
                 </div>
 
@@ -1421,5 +1432,6 @@
 
     </footer>
 
+@include('pengunjung.tombol-wa')
 </body>
 </html>

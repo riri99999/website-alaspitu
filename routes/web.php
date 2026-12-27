@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PemesananController;
+use App\Http\Controllers\UlasanController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
@@ -22,6 +23,13 @@ Route::controller(HalamanController::class)->group(function () {
     Route::get('/wahana', 'wahana')->name('wahana');
     Route::get('/wahana/{id}', 'detailWahana')->whereNumber('id')->name('wahana.detail');
     Route::get('/tiket', 'tiket')->name('tiket');
+});
+
+// Rating dan ulasan: semua orang bisa membaca, yang login bisa menulis
+Route::get('/ulasan', [UlasanController::class, 'index'])->name('ulasan');
+Route::middleware('auth:web')->group(function () {
+    Route::get('/ulasan/tulis', fn () => redirect(route('ulasan') . '#tulis'))->name('ulasan.tulis');
+    Route::post('/ulasan', [UlasanController::class, 'store'])->middleware('throttle:10,1')->name('ulasan.store');
 });
 
 Route::get('/login', [LoginController::class, 'showLogin'])

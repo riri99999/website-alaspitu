@@ -472,6 +472,15 @@
                                 </div>
 
                                 <div class="cms-field">
+                                    <label>WhatsApp Admin</label>
+                                    <input type="text" name="content[whatsapp]" placeholder="08xxxxxxxxxx"
+                                           value="{{ old('content.whatsapp', $editorContent['whatsapp'] ?? '') }}">
+                                    @if ($activePage === 'beranda')
+                                        <small>Nomor ini juga dipakai tombol WhatsApp yang melayang dan di footer.</small>
+                                    @endif
+                                </div>
+
+                                <div class="cms-field">
                                     <label>Link Google Maps</label>
                                     <input type="url" name="content[maps_url]"
                                            value="{{ old('content.maps_url', $editorContent['maps_url'] ?? '') }}">

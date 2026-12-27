@@ -149,6 +149,12 @@
                             <dt>Sub Total</dt>
                             <dd>{{ $rupiah($subtotal) }}</dd>
                         </div>
+                        @if ($dipilih->diskon_persen)
+                            <div class="ringkasan__baris">
+                                <dt>Diskon Rombongan ({{ $dipilih->diskon_persen }}%)</dt>
+                                <dd>-{{ $rupiah($dipilih->nominalDiskon()) }}</dd>
+                            </div>
+                        @endif
                         <div class="ringkasan__baris">
                             <dt>Biaya Lain</dt>
                             <dd>{{ $rupiah($dipilih->biaya_layanan) }}</dd>
@@ -186,7 +192,7 @@
                                 </p>
                                 <dl class="bukti__meta">
                                     <dt>Metode</dt>
-                                    <dd>{{ $bukti['metode'] }}</dd>
+                                    <dd>{{ $bukti['metode'] }} {{ $dipilih->rombongan() ? 'Rombongan' : 'Perorangan' }}</dd>
                                     <dt>Diunggah</dt>
                                     <dd>{{ $waktu($bukti['diunggah']) }}</dd>
                                 </dl>

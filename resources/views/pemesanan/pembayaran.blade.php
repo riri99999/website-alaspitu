@@ -103,12 +103,16 @@
 <!-- PANEL QRIS -->
 <div class="payment-panel qris-panel" id="qris-panel">
     <div class="qr-details">
-        <img class="qr-image"
-             src="{{ asset('images/qris.png') }}"
-             alt="QRIS Alas Pitu">
+        @if (is_file(public_path($pesanan->gambarQris())))
+            <img class="qr-image"
+                 src="{{ asset($pesanan->gambarQris()) }}"
+                 alt="QRIS Alas Pitu {{ $pesanan->rombongan() ? 'rombongan' : 'perorangan' }}">
+        @else
+            <p class="error">QRIS belum tersedia. Hubungi admin lewat WhatsApp sebelum membayar.</p>
+        @endif
 
         <div class="qr-copy">
-            <h3>QR Alas Pitu</h3>
+            <h3>QRIS {{ $pesanan->rombongan() ? 'Rombongan' : 'Perorangan' }}</h3>
 
             <div class="qr-price">
                 Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
@@ -199,6 +203,13 @@
                 <strong>Rp {{ number_format($subtotalTiket, 0, ',', '.') }}</strong>
             </div>
 
+            @if ($pesanan->diskon_persen)
+                <div class="summary-row">
+                    <span>Diskon Rombongan ({{ $pesanan->diskon_persen }}%)</span>
+                    <strong>-Rp {{ number_format($pesanan->nominalDiskon(), 0, ',', '.') }}</strong>
+                </div>
+            @endif
+
             <div class="summary-row">
                 <span>Biaya Lainnya</span>
                 <strong>Rp {{ number_format($pesanan->biaya_layanan, 0, ',', '.') }}</strong>
@@ -264,6 +275,7 @@
                 <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
                 <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
                 <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
+                @include('pengunjung.ikon-wa')
             </div>
         </div>
     </div>
@@ -327,5 +339,6 @@
 
 </script>
 
+@include('pengunjung.tombol-wa')
 </body>
 </html>

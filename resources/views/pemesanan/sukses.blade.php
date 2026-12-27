@@ -1369,6 +1369,7 @@
                         src="{{ asset('images/icon-location.png') }}"
                         alt="Lokasi"
                     ></a>
+                    @include('pengunjung.ikon-wa')
 
                 </div>
 
@@ -1381,5 +1382,6 @@
         </div>
 
     </footer>
+@include('pengunjung.tombol-wa')
 </body>
 </html>

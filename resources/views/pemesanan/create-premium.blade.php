@@ -651,6 +651,9 @@
     }
 }
         .customer-grid input[readonly] { background: #f3f0e6; color: #666; }
+
+        .quantity-control input { width: 40px; -moz-appearance: textfield; appearance: textfield; }
+        .quantity-control input::-webkit-inner-spin-button { -webkit-appearance: none; }
 </style>
 </head>
 
@@ -709,6 +712,10 @@
 
                 @include('pemesanan.pilih-tiket')
 
+                <p style="margin:0 0 18px;font-size:12px;color:#205b3e;">
+                    Rombongan {{ collect(\App\Models\Pesanan::DISKON_ROMBONGAN)->reverse()->map(fn ($persen, $minimal) => "mulai {$minimal} orang diskon {$persen}%")->implode(', ') }}. Jumlah tiket bisa diketik langsung.
+                </p>
+
                 <div class="ticket-detail">
 
                     <img
@@ -739,7 +746,6 @@
                         value="{{ $jumlahAwal }}"
                                 min="1"
                               max="{{ min(100, $tiket->kuota) }}"
-                               readonly
 >
 
                                 <button type="button" id="plusQty" aria-label="Tambah jumlah">+</button>
@@ -916,6 +922,11 @@
                         </strong>
                     </div>
 
+                    <div class="summary-line" id="barisDiskon" hidden style="color:#205b3e">
+                        <span id="labelDiskon">Diskon Rombongan</span>
+                        <strong id="summaryDiskon">-Rp0</strong>
+                    </div>
+
                     <div class="summary-row">
                         <span>Biaya Lainnya</span>
                         <strong id="summaryBiaya">
@@ -989,6 +1000,7 @@
                 <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
 
                 <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
+                @include('pengunjung.ikon-wa')
             </div>
         </div>
 
@@ -998,6 +1010,22 @@
 </footer>
 
 <script>
+    // Diskon rombongan: minimal orang → persen. Hitungan akhirnya tetap di server.
+    const diskonRombongan = @json(\App\Models\Pesanan::DISKON_ROMBONGAN);
+
+    function hitungDiskon(jumlah, subtotal) {
+        const persen = Object.entries(diskonRombongan)
+            .filter(([minimal]) => jumlah >= Number(minimal))
+            .reduce((besar, [, nilai]) => Math.max(besar, nilai), 0);
+        const potongan = Math.round(subtotal * persen / 100);
+
+        document.getElementById('barisDiskon').hidden = persen === 0;
+        document.getElementById('labelDiskon').textContent = 'Diskon Rombongan (' + persen + '%)';
+        document.getElementById('summaryDiskon').textContent = '-' + rupiah(potongan);
+
+        return potongan;
+    }
+
     const hargaTiket = Number(@json($hargaTiket));
     const biayaLayanan = Number(@json($biaya));
     const quantityInput = document.getElementById('quantity');
@@ -1022,7 +1050,7 @@
     function updateSummary() {
         const jumlah = Math.max(1, Number(quantityInput.value) || 1);
         const subtotal = hargaTiket * jumlah;
-        const total = subtotal + biayaLayanan;
+        const total = subtotal - hitungDiskon(jumlah, subtotal) + biayaLayanan;
 
         document.getElementById('summaryTanggal').textContent =
             formatTanggal(dateInput.value);
@@ -1061,9 +1089,11 @@
     });
 
     dateInput.addEventListener('change', updateSummary);
+    quantityInput.addEventListener('input', updateSummary);
 
     updateSummary();
 </script>
 
+@include('pengunjung.tombol-wa')
 </body>
 </html>

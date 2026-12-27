@@ -129,7 +129,7 @@ class DataAwalSeeder extends Seeder
         // Dipakai di contoh pesanan di bawah
         $sesiKowboy14 = $sesiId["{$kowboyId}-14:00"];
 
-        // ========== GALERI EVENT (3 foto per event) ==========
+        // ========== GALERI EVENT (nama-1.jpg sampai nama-3.jpg, yang ada filenya saja) ==========
         $galeri = [
             $animalId      => 'animal-show',
             $magicId       => 'magic-show',
@@ -139,6 +139,10 @@ class DataAwalSeeder extends Seeder
 
         foreach ($galeri as $eventId => $slug) {
             for ($i = 1; $i <= 3; $i++) {
+                if (! is_file(public_path("images/galeri/{$slug}-{$i}.jpg"))) {
+                    continue;
+                }
+
                 DB::table('galeri_event')->insert([
                     'event_id'   => $eventId,
                     'foto'       => "images/galeri/{$slug}-{$i}.jpg",

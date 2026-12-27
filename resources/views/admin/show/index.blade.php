@@ -90,7 +90,7 @@
 
         <label class="l">Galeri Pertunjukan</label>
         <div class="baris">
-          @foreach ($show->galeri as $foto)
+          @foreach ($show->galeri->filter(fn ($f) => \App\Support\Foto::ada($f->foto)) as $foto)
             <div class="foto">
               <img src="{{ asset($foto->foto) }}" alt="" onerror="this.remove()">
               <input type="hidden" name="galeri_lama[]" value="{{ $foto->id }}">
