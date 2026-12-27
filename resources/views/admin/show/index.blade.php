@@ -6,61 +6,7 @@
 @push('styles')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="{{ asset('css/admin/kelola-beranda.css') }}">
-<style>
-.halaman-show{--g:#215b3b;--muda:#dce9da;--krem:#fffbee;--abu:#777;--garis:#ccc}
-.halaman-show .cms-navigation{margin:33px 0 28px}
-.halaman-show>.field__error{margin:0 0 16px;font-size:14px}
-.btn{display:inline-block;border:1px solid var(--g);border-radius:30px;background:#fff;color:var(--g);padding:13px 24px;min-width:156px;text-align:center;font-size:14px;cursor:pointer}
-.isi{background:var(--g);color:#fff}
-.grid{display:grid;grid-template-columns:338px minmax(0,675px);gap:24px;align-items:start}
-.kartu{border-radius:8px;box-shadow:0 2px 18px #0000001a;overflow:hidden}
-.judul{background:var(--g);color:#fff;padding:16px 28px}
-.judul small{display:block}
-.badan{padding:24px 30px 40px}
-.hint{color:var(--abu);font-size:14px;margin-bottom:20px}
-.item{display:flex;align-items:center;gap:12px;border:1px solid var(--g);border-radius:6px;padding:20px 14px;margin-bottom:15px;color:var(--g);font-weight:600;font-size:14px;cursor:grab}
-.item.dipilih{background:var(--muda)}
-.item a{flex:1}
-.tambah{border:1px dashed var(--g);background:none;color:var(--g);font-weight:600;cursor:pointer;border-radius:8px}
-.penuh{width:100%;padding:20px}
-.switch{appearance:none;width:44px;height:20px;border-radius:20px;background:#bbb;position:relative;cursor:pointer;flex-shrink:0}
-.switch::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:4px;transition:.2s}
-.switch:checked{background:var(--g)}
-.switch:checked::after{left:26px}
-label.l{display:block;font-size:12px;margin:20px 0 6px}
-input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--garis);border-radius:8px;padding:12px 22px;font-size:12px;color:#555}
-.dua{display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.baris{display:flex;flex-wrap:wrap;gap:10px}
-.hari input{position:absolute;opacity:0}
-.hari{flex:1;min-width:58px;max-width:80px}
-.hari span{display:block;padding:13px 0;text-align:center;border:1px solid var(--g);border-radius:30px;color:var(--g);font-size:14px;cursor:pointer}
-.hari input:checked+span{background:var(--g);color:#fff}
-.hari input:focus-visible+span{outline:3px solid #e6a817}
-.jam{display:flex;align-items:center;background:var(--g);border-radius:30px;padding:4px 10px;color:#fff}
-.jam input[type=time]{border:0;background:none;color:#fff;width:110px;padding:6px;color-scheme:dark}
-.jam button{background:none;border:0;color:#fff;cursor:pointer}
-.baris .tambah{border-radius:30px;padding:9px 24px;font-size:12px}
-.sampul{display:flex;align-items:center;gap:20px;border:1px solid #999;border-radius:8px;padding:11px 28px}
-.sampul img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--muda)}
-.sampul div{flex:1;font-size:12px;color:var(--abu)}
-.sampul strong{display:block;font-size:14px;color:var(--g)}
-.hapus{background:#fff;border:0;color:#d33;cursor:pointer;border-radius:50%;padding:4px 7px}
-.foto{position:relative;width:122px;height:87px;background:var(--muda);border-radius:4px}
-.foto img{width:100%;height:100%;object-fit:cover;border-radius:4px}
-.foto .hapus{position:absolute;top:8px;right:8px}
-.baris .upload{display:grid;place-items:center;width:122px;height:87px;background:var(--krem);border-radius:4px}
-.tampil{display:flex;justify-content:space-between;align-items:center;background:var(--krem);border:1px solid #8aa893;border-radius:8px;padding:13px 40px;margin-top:33px;color:var(--g)}
-.tampil small{display:block;color:#555;font-size:10px}
-.aksi{display:flex;justify-content:flex-end;gap:10px;margin-top:33px}
-.aksi .btn{min-width:0;border-radius:6px;padding:9px 14px;font-size:12px}
-@media(max-width:1100px){.grid{grid-template-columns:1fr}}
-.halaman-show a{text-decoration:none}
-.halaman-show .item a{color:inherit}
-.halaman-show h3,.halaman-show p{margin:0}
-.halaman-show .badan>.hint{margin-bottom:20px}
-.halaman-show .aksi .btn{width:auto}
-@media(max-width:700px){.dua{grid-template-columns:1fr;gap:0}}
-</style>
+<link rel="stylesheet" href="{{ asset('css/admin/kelola-daftar.css') }}">
 @endpush
 
 @section('konten')
@@ -191,46 +137,6 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
 
 @if ($show)
 @push('scripts')
-<script>
-const $ = id => document.getElementById(id);
-
-// Saklar di daftar dan di form selalu sama
-$('saklarForm').onchange = e => $('saklarList').checked = e.target.checked;
-$('saklarList').onchange = e => $('saklarForm').checked = e.target.checked;
-
-// Hapus jam atau foto galeri
-document.addEventListener('click', e => {
-  e.target.closest('[data-hapus]')?.parentElement.remove();
-});
-
-$('tambahJam').onclick = e => e.currentTarget.insertAdjacentHTML('beforebegin',
-  '<div class="jam"><input type="time" name="jam[]" value="09:00"><button type="button" data-hapus aria-label="Hapus jam">✕</button></div>');
-
-$('sampulFile').onchange = e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  $('sampulImg').src = URL.createObjectURL(f);
-  $('sampulNama').textContent = f.name;
-  $('flagSampul').value = 0;
-};
-$('hapusSampul').onclick = () => {
-  $('sampulImg').removeAttribute('src');
-  $('sampulFile').value = '';
-  $('sampulNama').textContent = 'Belum ada foto';
-  $('flagSampul').value = 1;
-};
-$('galeriFile').onchange = e => $('jumlahFoto').textContent = e.target.files.length + ' foto dipilih';
-
-// Seret untuk mengubah urutan
-let diseret;
-$('daftar').addEventListener('dragstart', e => diseret = e.target.closest('.item'));
-$('daftar').addEventListener('dragover', e => {
-  e.preventDefault();
-  const tujuan = e.target.closest('.item');
-  if (!diseret || !tujuan || tujuan === diseret) return;
-  const r = tujuan.getBoundingClientRect();
-  tujuan[e.clientY > r.top + r.height / 2 ? 'after' : 'before'](diseret);
-});
-</script>
+<script src="{{ asset('js/admin/kelola-daftar.js') }}"></script>
 @endpush
 @endif

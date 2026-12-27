@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ProfilController;
 use App\Http\Controllers\Admin\RiwayatController;
 use App\Http\Controllers\Admin\ShowController;
 use App\Http\Controllers\Admin\TiketController;
+use App\Http\Controllers\Admin\WahanaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,6 +27,10 @@ Route::prefix('admin')
 
         // Jadwal Show (tab di Kelola Website) → admin.show.index, .store, .update, .destroy
         Route::resource('show', ShowController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Wahana (tab di Kelola Website) → admin.wahana.index, .store, .update, .destroy
+        Route::resource('wahana', WahanaController::class)->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['wahana' => 'wahana']);
 
         // Konfirmasi Pesanan → admin.pesanan.index, .show, .konfirmasi, .tolak, .bukti
         Route::get('pesanan', [PesananController::class, 'index'])->name('pesanan.index');

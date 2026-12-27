@@ -23,7 +23,7 @@
         ['label' => 'Konfirmasi Pesanan', 'ikon' => 'konfirmasi', 'route' => 'admin.pesanan.index', 'aktif' => 'admin.pesanan.*'],
         ['label' => 'Riwayat Pesanan',    'ikon' => 'riwayat',    'route' => 'admin.riwayat.index', 'aktif' => 'admin.riwayat.*'],
         ['label' => 'Laporan Penjualan',  'ikon' => 'laporan',    'route' => 'admin.laporan.index', 'aktif' => 'admin.laporan.*'],
-        ['label' => 'Kelola Website',     'ikon' => 'website',    'route' => 'admin.beranda.index', 'aktif' => ['admin.beranda.*', 'admin.show.*']],
+        ['label' => 'Kelola Website',     'ikon' => 'website',    'route' => 'admin.beranda.index', 'aktif' => ['admin.beranda.*', 'admin.show.*', 'admin.wahana.*']],
     ];
 @endphp
 
