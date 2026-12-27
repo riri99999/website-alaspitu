@@ -45,6 +45,7 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
 .tampil small{display:block;color:#555;font-size:10px}
 .aksi{display:flex;justify-content:flex-end;gap:10px;margin-top:33px}
 .aksi .btn{min-width:0;border-radius:6px;padding:9px 14px;font-size:12px}
+@media(min-width:1441px){.grid{grid-template-columns:338px minmax(0,1fr)}}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}}
 .halaman-show a{text-decoration:none}
 .halaman-show .item a{color:inherit}

@@ -1839,6 +1839,17 @@ a.profil:hover span:last-child { color: var(--hijau); }
 .tombol--kecil-garis { background: #fff; color: var(--hijau); }
 .tombol--kecil-garis:hover { background: var(--hijau-muda); }
 
+/* ---------------- Layar lebar ---------------- */
+/* Desain Figma lebarnya 1440. Di layar yang lebih lebar, isi halaman ikut melebar. */
+
+@media (min-width: 1441px) {
+    .konten__dalam { max-width: 1650px; margin: 0 auto; }
+    .topbar { max-width: none; }
+    .statistik:not(.statistik--laporan) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tiket-grid { grid-template-columns: 350px minmax(0, 1fr); }
+    .pesanan-grid { grid-template-columns: minmax(0, 455fr) minmax(0, 549fr); }
+}
+
 /* ---------------- Layar kecil ---------------- */
 
 @media (max-width: 1200px) {

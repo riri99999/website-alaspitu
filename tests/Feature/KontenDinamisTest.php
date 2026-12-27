@@ -155,11 +155,11 @@ class KontenDinamisTest extends TestCase
 
     public function test_halaman_tiket_mengikuti_kelola_tiket(): void
     {
-        Tiket::where('nama_tiket', 'Tiket ATV')->update(['status' => Tiket::STATUS_NONAKTIF]);
-        $masuk = Tiket::where('nama_tiket', 'Tiket Masuk')->first();
+        Tiket::where('nama_tiket', 'Tiket Premium')->update(['status' => Tiket::STATUS_NONAKTIF]);
+        $reguler = Tiket::where('nama_tiket', 'Tiket Reguler')->first();
 
-        $this->get('/tiket')->assertOk()->assertSee('Tiket Masuk')->assertSee('Rp 25.000')->assertDontSee('Tiket ATV')
-            ->assertSee(route('pemesanan.create', ['tiket' => $masuk->id]), false);
+        $this->get('/tiket')->assertOk()->assertSee('Tiket Reguler')->assertSee('Rp 35.000')->assertDontSee('Tiket Premium')
+            ->assertSee(route('pemesanan.create', ['tiket' => $reguler->id]), false);
     }
 
     public function test_semua_foto_show_bawaan_ada_filenya(): void
@@ -170,6 +170,12 @@ class KontenDinamisTest extends TestCase
                 $this->assertFileExists(public_path($foto));
             }
         }
+    }
+
+    public function test_seeder_utama_langsung_menghasilkan_tiket_terbaru(): void
+    {
+        $this->assertSame(['Tiket Reguler', 'Tiket Premium'], Tiket::aktif()->orderBy('harga')->pluck('nama_tiket')->all());
+        $this->get('/tiket')->assertOk()->assertSee('Tiket Reguler')->assertDontSee('Tiket Masuk');
     }
 
     public function test_jam_website_memakai_wib(): void
