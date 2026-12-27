@@ -5,81 +5,48 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Models\Tiket;
-use App\Models\DetailPesanan;
-use App\Models\Pembayaran;
-use Carbon\Carbon;
+use App\Support\RingkasanPenjualan;
+use Illuminate\Support\Carbon;
 
 class AdminDashboardController extends Controller
 {
     public function index()
     {
-        //total tiket terjual dari pesanan yang udah terkonfirmasi
-        $totalTiketTerjual = DetailPesanan::whereHas('pesanan', function ($query) {
-            $query->where('status', 'terkonfirmasi');
-        })->sum('jumlah');
+        // Angka penjualan diambil dari RingkasanPenjualan supaya sama dengan Laporan Penjualan
+        $totalTiketTerjual = RingkasanPenjualan::tiketTerjual();
+        $totalPendapatan = RingkasanPenjualan::pendapatan();
 
-        //total pendapatan dari pembayaran yang udah terkonfirmasi
-        $totalPendapatan = Pembayaran::where('status', 'diterima')
-        ->sum('jumlah');
+        // Pesanan menunggu konfirmasi pembayaran
+        $pesananMenunggu = Pesanan::where('status', PesananController::MENUNGGU_KONFIRMASI)->count();
 
-        //pesanan menunggu konfirmasi pembayaran
-        $pesananMenunggu = Pesanan::where(
-            'status',
-            'menunggu_konfirmasi'
-        )->count();
+        // Pesanan terbaru
+        $pesananTerbaru = Pesanan::with('user')
+            ->latest()
+            ->latest('id')
+            ->take(5)
+            ->get();
 
-        //total pesanan
-        $totalPesanan = Pesanan::count();
+        // Tiket yang sedang dijual, beserta jumlah yang sudah terjual
+        $daftarTiket = Tiket::aktif()
+            ->withSum(['detailPesanan as terjual' => function ($query) {
+                $query->whereHas('pesanan', fn ($q) => $q->where('status', PesananController::TERKONFIRMASI));
+            }], 'jumlah')
+            ->orderBy('harga')
+            ->take(3)
+            ->get();
 
-        //pesanan terbaru
-        $pesananTerbaru = Pesanan::with(['user', 'pembayaran'])
-        ->latest()
-        ->take(5)
-        ->get();
-
-        //Data Tiket
-        $daftarTiket = Tiket::with('event')
-        ->where('status', 'aktif')
-        ->latest()
-        ->get();
-
-        $tanggalMulai = Carbon::today()->subDays(6);
-        $tanggalSelesai = Carbon::today();
-
-        $pendapatanHarian = Pembayaran::selectRaw(
-            'DATE(tanggal_verifikasi) as tanggal, SUM(jumlah) as total'
-        )
-
-        ->where('status', 'diterima')
-        ->whereNotNull('tanggal_verifikasi')
-        ->whereBetween('tanggal_verifikasi', [
-            $tanggalMulai->startOfDay(),
-            $tanggalSelesai->endOfDay()
-        ])
-        ->groupBy('tanggal')
-        ->pluck('total', 'tanggal');
-
-
-    $labelGrafik = collect(range(6, 0))->map(function ($hari) {
-    return Carbon::today()
-        ->subDays($hari)
-        ->locale('id')
-        ->translatedFormat('D');
-    });
-
-    $dataGrafik = collect(range(6, 0))->map(function ($hari) use ($pendapatanHarian) {
-    $tanggal = Carbon::today()
-        ->subDays($hari)
-        ->format('Y-m-d');
-
-    return (float) ($pendapatanHarian[$tanggal] ?? 0);
-    });
+        // Grafik pendapatan 7 hari terakhir
+        $pendapatanHarian = RingkasanPenjualan::pendapatanPerHari(7);
+        $labelGrafik = array_map(
+            fn ($tanggal) => LaporanController::HARI[Carbon::parse($tanggal)->dayOfWeekIso][0],
+            array_keys($pendapatanHarian)
+        );
+        $dataGrafik = array_values($pendapatanHarian);
 
         return view('admin.dashboard', compact(
             'totalTiketTerjual',
             'totalPendapatan',
             'pesananMenunggu',
-            'totalPesanan',
             'pesananTerbaru',
             'daftarTiket',
             'labelGrafik',
