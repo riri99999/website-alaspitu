@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
@@ -127,3 +128,23 @@ Route::prefix('admin/kelola-beranda')
             ->name('section.delete');
     });
 
+// Profil Saya
+Route::middleware('auth:web')->group(function () {
+    Route::get('/profil-saya', [ProfileController::class, 'index'])
+        ->name('profile.index');
+
+    Route::put('/profil-saya', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::get('/profil-saya/foto', [ProfileController::class, 'photo'])
+        ->name('profile.photo');
+
+    Route::post('/profil-saya/foto', [ProfileController::class, 'updatePhoto'])
+        ->name('profile.photo.update');
+
+    Route::delete('/profil-saya/hapus-akun', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
+});
+
+// Halaman admin (Kelola Tiket, dst.)
+require __DIR__.'/admin.php';

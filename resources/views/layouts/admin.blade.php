@@ -1,107 +1,123 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Dashboard') - Alas Pitu</title>
+    <title>@yield('judul', 'Admin') · Alas Pitu</title>
 
-    {{-- Font --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    {{-- Icon --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-    {{-- CSS Admin --}}
-    <link rel="stylesheet" href="{{ asset('css/admin/layout.css') }}">
-
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('styles')
 </head>
-<body>
-    <div class="admin-wrapper">
+<body class="admin-body">
+@php
+    $admin = auth('admin')->user();
+    $namaAdmin = $admin->nama ?? $admin->name ?? 'Admin';
 
-    {{-- Sidebar --}}
-    <aside class="admin-sidebar" id="adminSidebar">
+    $menu = [
+        ['label' => 'Dashboard',          'ikon' => 'dashboard',  'route' => 'admin.dashboard',     'aktif' => 'admin.dashboard'],
+        ['label' => 'Kelola Tiket',       'ikon' => 'tiket',      'route' => 'admin.tiket.index',   'aktif' => 'admin.tiket.*'],
+        ['label' => 'Konfirmasi Pesanan', 'ikon' => 'konfirmasi', 'route' => 'admin.pesanan.index', 'aktif' => 'admin.pesanan.*'],
+        ['label' => 'Riwayat Pesanan',    'ikon' => 'riwayat',    'route' => 'admin.riwayat.index', 'aktif' => 'admin.riwayat.*'],
+        ['label' => 'Laporan Penjualan',  'ikon' => 'laporan',    'route' => 'admin.laporan.index', 'aktif' => 'admin.laporan.*'],
+        ['label' => 'Kelola Website', 'ikon' => 'website', 'route' => 'admin.show.index', 'aktif' => 'admin.show.*'],
+    ];
+@endphp
 
-        <div class ="sidebar-brand">
-            <div class="brand-logo">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo Alas Pitu">
-            </div>
-        </div>
+<div class="admin">
+    {{-- ================= Sidebar ================= --}}
+    <aside class="sidebar">
+        <a class="sidebar__logo" href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin/tiket') }}">
+            @if (file_exists(public_path('images/logo-alaspitu.png')))
+                <img src="{{ asset('images/logo-alaspitu.png') }}" alt="Alas Pitu">
+            @else
+                <span class="sidebar__logo-teks">Alaspitu</span>
+            @endif
+        </a>
 
-        <nav class="sidebar-navigation">
-            <a href="{{ route('admin.dashboard') }}"
-                class="sidebar-menu {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                <i class="fa-solid fa-grip"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="#" class="sidebar-menu">
-                    <i class="fa-solid fa-ticket"></i>
-                    <span>Kelola Tiket</span>
-            </a>
-
-            <a href="#" class="sidebar-menu">
-                    <i class="fa-solid fa-clipboard-check"></i>
-                    <span>Konfirmasi Pesanan</span>
-            </a>
-
-            <a href="#" class="sidebar-menu">
-                    <i class="fa-solid fa-chart-column"></i>
-                    <span>Laporan Penjualan</span>
-            </a>
-
-            <a href="{{ route('admin.beranda.index') }}"
-                class="sidebar-menu {{ request()->routeIs('admin.beranda.*') ? 'active' : '' }}">
-                <i class="fa-regular fa-pen-to-square"></i>
-                <span>Kelola Website</span>
-            </a>
+        <nav class="sidebar__nav" aria-label="Menu admin">
+            @foreach ($menu as $item)
+                <a href="{{ Route::has($item['route']) ? route($item['route']) : '#' }}"
+                   class="nav-item {{ request()->routeIs($item['aktif']) ? 'is-aktif' : '' }}"
+                   @if (request()->routeIs($item['aktif'])) aria-current="page" @endif>
+                    <x-admin.icon :name="$item['ikon']" :size="24" />
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
         </nav>
 
-        <div class="sidebar-footer">
-            <form action="{{ route('admin.logout') }}" method="POST">
-                    @csrf
-
-                    <button type="submit" class="sidebar-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Keluar</span>
-                    </button>
-            </form>
+        <div class="sidebar__bawah">
+            <button type="button" class="nav-item" data-buka="#modal-keluar">
+                <x-admin.icon name="keluar" :size="24" />
+                <span>Keluar</span>
+            </button>
         </div>
     </aside>
 
-    {{-- Main Content --}}
-    <div class="admin-main">
-        {{--TOPBAR--}}
-        <header class="admin-header">
-            <div class="header-greeting">
-                <h1>@yield('page-heading', 'Halo, Admin 👋')</h1>
-                <p>@yield('page-subheading', 'Selamat Datang di Dashboard admin Alas Pitu')</p>
-            </div>
-
-            <div class="header-profile">
-                <div class="profile-avatar">
-                    <i class="fa-solid fa-user"></i>
+    {{-- ================= Konten ================= --}}
+    <main class="konten">
+        <div class="konten__dalam">
+            <header class="topbar">
+                <div>
+                    <h1 class="topbar__judul">@yield('judul')</h1>
+                    <p class="topbar__sub">@yield('subjudul')</p>
                 </div>
+                <div class="topbar__kanan">
+                    <a class="profil" href="{{ Route::has('admin.profil.edit') ? route('admin.profil.edit') : '#' }}" title="Profil Admin">
+                        @if ($admin?->foto && Route::has('admin.profil.foto'))
+                            <img class="profil__foto" src="{{ route('admin.profil.foto') }}?v={{ $admin->updated_at?->timestamp }}" alt="">
+                        @elseif (file_exists(public_path('images/avatar-admin.png')))
+                            <img class="profil__foto" src="{{ asset('images/avatar-admin.png') }}" alt="">
+                        @else
+                            <span class="profil__inisial">{{ strtoupper(mb_substr($namaAdmin, 0, 1)) }}</span>
+                        @endif
+                        <span>{{ $namaAdmin }}</span>
+                    </a>
+                </div>
+            </header>
 
-                <span>
-                    {{ Auth::guard('admin')->user()->nama ?? 'Admin' }}
-                </span>
-            </div>
-        </header>
+            @yield('konten')
+        </div>
+    </main>
+</div>
 
-        {{--PAGE CONTENT--}}
-        <main class="admin-content">
-            @yield('content')
-        </main>
+{{-- ================= Pop-up SUCCESS / GAGAL (dari session) ================= --}}
+@if (session('success') || session('error'))
+    <div class="lapisan is-buka" id="popup-notif" data-tutup-otomatis="2500" role="status">
+        <div class="popup {{ session('error') ? 'popup--gagal' : '' }}">
+            <span class="popup__ikon">
+                <x-admin.icon :name="session('error') ? 'gagal' : 'sukses'" :size="60" />
+            </span>
+            <p class="popup__judul">{{ session('error') ? 'GAGAL' : session('judul_popup', 'SUCCESS') }}</p>
+            <p class="popup__pesan">{{ session('error') ?? session('success') }}</p>
+        </div>
     </div>
+@endif
+
+{{-- ================= Modal konfirmasi keluar ================= --}}
+<div class="lapisan" id="modal-keluar" role="dialog" aria-modal="true" aria-labelledby="judul-keluar">
+    <div class="modal">
+        <h2 class="modal__judul" id="judul-keluar">Apakah anda yakin ingin keluar dari akun?</h2>
+        <p class="modal__teks">
+            Anda bisa masuk lagi kapan saja dengan menggunakan email dan password yang sama.
+            Pastikan untuk menyimpan informasi login Anda agar dapat dengan mudah mengakses kembali akun Anda
+        </p>
+        <div class="modal__tombol">
+            <form method="POST" action="{{ Route::has('admin.logout') ? route('admin.logout') : '#' }}">
+                @csrf
+                <button type="submit" class="tombol tombol--ya">Ya</button>
+            </form>
+            <button type="button" class="tombol tombol--tidak" data-tutup>Batal</button>
+        </div>
     </div>
+</div>
 
-    {{--ADMIN JAVASCRIPTS--}}
-    <script src="{{ asset('js/admin/layout.js') }}"></script>
-    @stack('scripts')
+@stack('modal')
 
+<script src="{{ asset('js/admin.js') }}" defer></script>
+@stack('scripts')
 </body>
 </html>
