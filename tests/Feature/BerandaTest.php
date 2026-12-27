@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -13,13 +14,18 @@ class BerandaTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Semua alamat link (href) di Beranda. */
-    private function link(): array
+    /** Semua alamat link (href) di satu halaman. */
+    private function link(string $halaman): array
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get($halaman)->assertOk()->getContent();
         preg_match_all('/<a\s[^>]*href="([^"]*)"/', $html, $cocok);
 
         return array_values(array_unique($cocok[1]));
+    }
+
+    public static function halaman(): array
+    {
+        return ['Beranda' => ['/'], 'Tentang Kami' => ['/tentang']];
     }
 
     public function test_beranda_tampil_untuk_tamu(): void
@@ -30,12 +36,13 @@ class BerandaTest extends TestCase
             ->assertSee(route('login'), false);
     }
 
-    public function test_tidak_ada_link_kosong_atau_404(): void
+    #[DataProvider('halaman')]
+    public function test_tidak_ada_link_kosong_atau_404(string $halaman): void
     {
-        $html = $this->get('/')->getContent();
+        $html = $this->get($halaman)->getContent();
 
-        foreach ($this->link() as $link) {
-            $this->assertNotContains($link, ['', '#'], 'Masih ada link kosong di Beranda.');
+        foreach ($this->link($halaman) as $link) {
+            $this->assertNotContains($link, ['', '#'], "Masih ada link kosong di {$halaman}.");
 
             if (str_starts_with($link, '#')) {
                 // Link ke bagian halaman (#event) harus punya tujuannya
@@ -47,9 +54,10 @@ class BerandaTest extends TestCase
         }
     }
 
-    public function test_semua_gambar_di_beranda_ada(): void
+    #[DataProvider('halaman')]
+    public function test_semua_gambar_ada(string $halaman): void
     {
-        preg_match_all('#images/[^"]+#', $this->get('/')->getContent(), $gambar);
+        preg_match_all('#images/[^"]+#', $this->get($halaman)->getContent(), $gambar);
         $this->assertNotEmpty($gambar[0]);
 
         foreach (array_unique($gambar[0]) as $file) {

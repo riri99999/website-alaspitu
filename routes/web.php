@@ -146,5 +146,9 @@ Route::middleware('auth:web')->group(function () {
         ->name('profile.destroy');
 });
 
-// Halaman admin (Kelola Tiket, dst.)
+Route::get('/tentang', function () {
+    return view('tentang-kami');
+})->name('tentang');
+
+// Halaman admin (Kelola Tiket, Jadwal Show, dst.)
 require __DIR__.'/admin.php';

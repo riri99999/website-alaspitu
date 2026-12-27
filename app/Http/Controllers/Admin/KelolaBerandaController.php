@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 class KelolaBerandaController extends Controller
 {
-    private array $pages = [
+    public const PAGES = [
         'beranda' => 'Beranda',
         'tentang-kami' => 'Tentang Kami',
         'wahana' => 'Wahana',
@@ -70,7 +70,7 @@ class KelolaBerandaController extends Controller
 
     public function page($page)
     {
-        abort_unless(array_key_exists($page, $this->pages), 404);
+        abort_unless(array_key_exists($page, self::PAGES), 404);
 
         $sections = $this->getSections($page);
         $selectedSection = array_key_first($sections);
@@ -81,7 +81,7 @@ class KelolaBerandaController extends Controller
     public function edit($page, $section)
     {
         abort_unless(
-            array_key_exists($page, $this->pages) &&
+            array_key_exists($page, self::PAGES) &&
             array_key_exists($section, $this->getSections($page)),
             404
         );
@@ -121,7 +121,7 @@ class KelolaBerandaController extends Controller
             : null;
 
         return view('admin.kelola-beranda.index', [
-            'pages' => $this->pages,
+            'pages' => self::PAGES,
             'activePage' => $page,
             'sections' => $sections,
             'kontens' => $kontens,
@@ -134,7 +134,7 @@ class KelolaBerandaController extends Controller
 
     public function storeSection(Request $request, $page)
     {
-        abort_unless(array_key_exists($page, $this->pages), 404);
+        abort_unless(array_key_exists($page, self::PAGES), 404);
 
         $validated = $request->validate([
             'section_label' => ['required', 'string', 'max:100'],
@@ -208,7 +208,7 @@ class KelolaBerandaController extends Controller
 public function saveDraft(Request $request, $page, $section)
 {
     abort_unless(
-        array_key_exists($page, $this->pages) &&
+        array_key_exists($page, self::PAGES) &&
         array_key_exists($section, $this->getSections($page)),
         404
     );
@@ -304,7 +304,7 @@ public function saveDraft(Request $request, $page, $section)
     /** Simpan urutan bagian setelah diseret. */
     public function reorder(Request $request, $page)
     {
-        abort_unless(array_key_exists($page, $this->pages), 404);
+        abort_unless(array_key_exists($page, self::PAGES), 404);
 
         $validated = $request->validate([
             'urutan' => ['required', 'array'],
@@ -329,7 +329,7 @@ public function saveDraft(Request $request, $page, $section)
     public function publish($page, $section)
     {
         abort_unless(
-            array_key_exists($page, $this->pages) &&
+            array_key_exists($page, self::PAGES) &&
             array_key_exists($section, $this->getSections($page)),
             404
         );
@@ -358,7 +358,7 @@ public function saveDraft(Request $request, $page, $section)
     public function deleteGalleryImage($page, $section, $image)
     {
         abort_unless(
-            array_key_exists($page, $this->pages) &&
+            array_key_exists($page, self::PAGES) &&
             array_key_exists($section, $this->getSections($page)),
             404
         );
@@ -399,7 +399,7 @@ public function saveDraft(Request $request, $page, $section)
     public function toggleVisibility($page, $section)
     {
         abort_unless(
-            array_key_exists($page, $this->pages) &&
+            array_key_exists($page, self::PAGES) &&
             array_key_exists($section, $this->getSections($page)),
             404
         );
@@ -420,7 +420,7 @@ public function saveDraft(Request $request, $page, $section)
     public function deleteSection($page, $section)
     {
         abort_unless(
-            array_key_exists($page, $this->pages) &&
+            array_key_exists($page, self::PAGES) &&
             array_key_exists($section, $this->getSections($page)),
             404
         );

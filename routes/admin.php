@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PesananController;
 use App\Http\Controllers\Admin\ProfilController;
 use App\Http\Controllers\Admin\RiwayatController;
+use App\Http\Controllers\Admin\ShowController;
 use App\Http\Controllers\Admin\TiketController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,9 @@ Route::prefix('admin')
     ->group(function () {
         // Kelola Tiket → admin.tiket.index, .store, .edit, .update, .destroy, dst.
         Route::resource('tiket', TiketController::class);
+
+        // Jadwal Show (tab di Kelola Website) → admin.show.index, .store, .update, .destroy
+        Route::resource('show', ShowController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // Konfirmasi Pesanan → admin.pesanan.index, .show, .konfirmasi, .tolak, .bukti
         Route::get('pesanan', [PesananController::class, 'index'])->name('pesanan.index');
