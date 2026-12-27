@@ -15,6 +15,7 @@ class KelolaBerandaController extends Controller
         'tentang-kami' => 'Tentang Kami',
         'wahana' => 'Wahana',
         'jadwal-show' => 'Jadwal Show',
+        'ulasan' => 'Ulasan',
     ];
 
     public function index()
@@ -56,9 +57,10 @@ class KelolaBerandaController extends Controller
     {
         abort_unless(array_key_exists($page, self::PAGES), 404);
 
-        // Wahana dan Jadwal Show punya halaman kelola sendiri
-        if ($page === 'wahana' || $page === 'jadwal-show') {
-            return redirect()->route($page === 'wahana' ? 'admin.wahana.index' : 'admin.show.index');
+        // Wahana, Jadwal Show, dan Ulasan punya halaman kelola sendiri
+        $kelola = ['wahana' => 'admin.wahana.index', 'jadwal-show' => 'admin.show.index', 'ulasan' => 'admin.ulasan.index'];
+        if (isset($kelola[$page])) {
+            return redirect()->route($kelola[$page]);
         }
 
         $sections = $this->getSections($page);

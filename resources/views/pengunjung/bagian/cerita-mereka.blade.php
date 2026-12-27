@@ -21,5 +21,6 @@
         </article>
       @endforeach
     </div>
+    <p class="testi-ajakan"><a href="{{ route('ulasan') }}" class="btn">Lihat Ulasan & Beri Rating →</a></p>
   </div>
 </section>
