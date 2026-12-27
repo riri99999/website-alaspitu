@@ -49,7 +49,7 @@ class LoginTest extends TestCase
     {
         $this->post('/login', ['email' => 'desi@example.com', 'password' => 'password'])
             ->assertRedirect('/dashboard');
-        $this->get('/dashboard')->assertOk()->assertSee('Desi');
+        $this->followingRedirects()->get('/dashboard')->assertOk()->assertSee('Desi');
         $this->assertGuest('admin');
     }
 

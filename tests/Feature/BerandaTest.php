@@ -14,6 +14,12 @@ class BerandaTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(); // supaya show, wahana, dan tiketnya ada
+    }
+
     /** Semua alamat link (href) di satu halaman. */
     private function link(string $halaman): array
     {
@@ -25,7 +31,10 @@ class BerandaTest extends TestCase
 
     public static function halaman(): array
     {
-        return ['Beranda' => ['/'], 'Tentang Kami' => ['/tentang']];
+        return [
+            'Beranda' => ['/'], 'Tentang Kami' => ['/tentang'], 'Event' => ['/event'], 'Detail Show' => ['/event/1'],
+            'Wahana' => ['/wahana'], 'Detail Wahana' => ['/wahana/1'], 'Tiket' => ['/tiket'],
+        ];
     }
 
     public function test_beranda_tampil_untuk_tamu(): void
@@ -47,7 +56,7 @@ class BerandaTest extends TestCase
             if (str_starts_with($link, '#')) {
                 // Link ke bagian halaman (#event) harus punya tujuannya
                 $this->assertStringContainsString('id="' . substr($link, 1) . '"', $html);
-            } elseif ($link === route('pemesanan.create')) {
+            } elseif (str_starts_with($link, route('pemesanan.create'))) {
                 $this->get($link)->assertRedirect(route('login')); // pesan tiket wajib login
             } elseif (str_starts_with($link, url('/'))) {
                 $this->get($link)->assertOk();
@@ -59,7 +68,7 @@ class BerandaTest extends TestCase
     #[DataProvider('halaman')]
     public function test_semua_gambar_ada(string $halaman): void
     {
-        preg_match_all('#images/[^"]+#', $this->get($halaman)->getContent(), $gambar);
+        preg_match_all('#images/[^"\']+#', $this->get($halaman)->getContent(), $gambar);
         $this->assertNotEmpty($gambar[0]);
 
         foreach (array_unique($gambar[0]) as $file) {

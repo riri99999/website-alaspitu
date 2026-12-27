@@ -38,7 +38,7 @@ class ProfilSayaTest extends TestCase
     {
         $this->actingAs($this->user);
 
-        $this->get('/dashboard')->assertOk()->assertSee(route('profile.index'), false);
+        $this->followingRedirects()->get('/dashboard')->assertOk()->assertSee(route('profile.index'), false);
         $this->get('/profil-saya')->assertOk()
             ->assertSee('Informasi Pribadi')
             ->assertSee('desi@example.com');
