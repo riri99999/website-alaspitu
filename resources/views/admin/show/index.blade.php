@@ -4,12 +4,14 @@
 @section('subjudul', 'Ubah isi halaman company profile Alas Pitu')
 
 @push('styles')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{{ asset('css/admin/kelola-beranda.css') }}">
 <style>
-:root{--g:#215b3b;--muda:#dce9da;--krem:#fffbee;--abu:#777;--garis:#ccc}
-.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 45px}
+.halaman-show{--g:#215b3b;--muda:#dce9da;--krem:#fffbee;--abu:#777;--garis:#ccc}
+.halaman-show .cms-navigation{margin:33px 0 28px}
+.halaman-show>.field__error{margin:0 0 16px;font-size:14px}
 .btn{display:inline-block;border:1px solid var(--g);border-radius:30px;background:#fff;color:var(--g);padding:13px 24px;min-width:156px;text-align:center;font-size:14px;cursor:pointer}
 .isi{background:var(--g);color:#fff}
-.lihat{margin-left:auto;border-radius:10px}
 .grid{display:grid;grid-template-columns:338px minmax(0,675px);gap:24px;align-items:start}
 .kartu{border-radius:8px;box-shadow:0 2px 18px #0000001a;overflow:hidden}
 .judul{background:var(--g);color:#fff;padding:16px 28px}
@@ -30,7 +32,8 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
 .dua{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .baris{display:flex;flex-wrap:wrap;gap:10px}
 .hari input{position:absolute;opacity:0}
-.hari span{display:block;width:80px;padding:13px 0;text-align:center;border:1px solid var(--g);border-radius:30px;color:var(--g);font-size:14px;cursor:pointer}
+.hari{flex:1;min-width:58px;max-width:80px}
+.hari span{display:block;padding:13px 0;text-align:center;border:1px solid var(--g);border-radius:30px;color:var(--g);font-size:14px;cursor:pointer}
 .hari input:checked+span{background:var(--g);color:#fff}
 .hari input:focus-visible+span{outline:3px solid #e6a817}
 .jam{display:flex;align-items:center;background:var(--g);border-radius:30px;padding:4px 10px;color:#fff}
@@ -62,13 +65,7 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
 
 @section('konten')
 <div class="halaman-show">
-  <div class="tabs">
-    <a href="#" class="btn">Beranda</a>
-    <a href="#" class="btn">Tentang Kami</a>
-    <a href="#" class="btn">Wahana</a>
-    <a href="{{ route('admin.show.index') }}" class="btn isi">Jadwal Show</a>
-    <a href="#" class="btn isi lihat">↗ &nbsp;Lihat Tampilan</a>
-  </div>
+  @include('admin.kelola-beranda.tabs', ['activePage' => 'jadwal-show'])
 
   @if ($errors->any())
     <p class="field__error">{{ $errors->first() }}</p>
@@ -88,7 +85,7 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
               <input type="hidden" name="urutan[]" value="{{ $item->id }}">
               <input type="checkbox" class="switch" name="aktif[]" value="{{ $item->id }}" @checked($item->aktif) @if ($item->is($show)) id="saklarList" @endif>
               <button type="button" class="hapus" aria-label="Hapus {{ $item->nama_event }}" data-buka="#modal-hapus"
-                      data-hapus-url="{{ route('admin.show.destroy', $item) }}" data-hapus-nama="{{ $item->nama_event }}">🗑</button>
+                      data-hapus-url="{{ route('admin.show.destroy', $item) }}" data-hapus-nama="{{ $item->nama_event }}"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           @endforeach
         </div>
@@ -114,7 +111,7 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
 
         <label class="l">Hari Tayang</label>
         <div class="baris">
-          @foreach (['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $hari)
+          @foreach (\App\Models\Event::HARI as $hari)
             <label class="hari"><input type="checkbox" name="hari[]" value="{{ $hari }}" @checked(in_array($hari, old('hari', $show->hariTayang())))><span>{{ $hari }}</span></label>
           @endforeach
         </div>
@@ -141,7 +138,7 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
             <strong id="sampulNama">{{ $show->gambar ? basename($show->gambar) : 'Belum ada foto' }}</strong>
             <input type="file" name="sampul" id="sampulFile" accept="image/*">
           </div>
-          <button type="button" class="hapus" id="hapusSampul" aria-label="Hapus sampul">🗑</button>
+          <button type="button" class="hapus" id="hapusSampul" aria-label="Hapus sampul"><i class="fa-solid fa-trash-can"></i></button>
           <input type="hidden" name="hapus_sampul" id="flagSampul" value="0">
         </div>
 
@@ -149,9 +146,9 @@ input[type=text],input[type=time],textarea{width:100%;border:1px solid var(--gar
         <div class="baris">
           @foreach ($show->galeri as $foto)
             <div class="foto">
-              <img src="{{ asset($foto->foto) }}" alt="">
+              <img src="{{ asset($foto->foto) }}" alt="" onerror="this.remove()">
               <input type="hidden" name="galeri_lama[]" value="{{ $foto->id }}">
-              <button type="button" class="hapus" data-hapus aria-label="Hapus foto">🗑</button>
+              <button type="button" class="hapus" data-hapus aria-label="Hapus foto"><i class="fa-solid fa-trash-can"></i></button>
             </div>
           @endforeach
           <label class="tambah upload"><span id="jumlahFoto">＋ Foto</span><input type="file" name="galeri[]" id="galeriFile" accept="image/*" multiple hidden></label>
@@ -203,7 +200,7 @@ $('saklarList').onchange = e => $('saklarForm').checked = e.target.checked;
 
 // Hapus jam atau foto galeri
 document.addEventListener('click', e => {
-  if (e.target.matches('[data-hapus]')) e.target.parentElement.remove();
+  e.target.closest('[data-hapus]')?.parentElement.remove();
 });
 
 $('tambahJam').onclick = e => e.currentTarget.insertAdjacentHTML('beforebegin',

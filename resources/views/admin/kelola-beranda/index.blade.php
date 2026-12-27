@@ -18,34 +18,7 @@
 
 <div class="cms-container">
 
-    {{-- NAVIGASI HALAMAN --}}
-    <div class="cms-navigation">
-        <div class="cms-tabs">
-            @foreach ($pages as $slug => $label)
-                {{-- Jadwal Show punya halaman kelola sendiri (tambah/edit show) --}}
-                <a href="{{ $slug === 'jadwal-show' && Route::has('admin.show.index') ? route('admin.show.index') : route('admin.beranda.page', $slug) }}"
-                   class="cms-tab {{ $activePage === $slug ? 'active' : '' }}">
-                    {{ $label }}
-                </a>
-            @endforeach
-        </div>
-
-        @php
-        $previewUrls = [
-            'beranda' => url('/'),
-            'tentang-kami' => url('/tentang'),
-            'wahana' => url('/'),
-            'jadwal-show' => url('/event'),
-        ];
-    @endphp
-
-    <a href="{{ $previewUrls[$activePage] ?? url('/') }}"
-    target="_blank"
-    class="cms-preview">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-        Lihat Tampilan
-    </a>
-    </div>
+    @include('admin.kelola-beranda.tabs')
 
     {{-- WORKSPACE --}}
     <div class="cms-workspace">
