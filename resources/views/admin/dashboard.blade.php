@@ -1,15 +1,9 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard Admin · Alas Pitu</title>
-</head>
-<body>
-    <h1>Halo, {{ auth('admin')->user()->nama }}</h1>
+@extends('layouts.admin')
 
-    <form action="{{ route('admin.logout') }}" method="POST">
-        @csrf
-        <button type="submit">Keluar</button>
-    </form>
-</body>
-</html>
+@section('judul', 'Dashboard')
+@section('subjudul', 'Selamat datang, ' . auth('admin')->user()->nama)
+
+{{-- Isi lengkap dashboard (kartu statistik, grafik, pesanan terbaru) ada di branch feature/kelola-tentang-kami. --}}
+@section('konten')
+    <p>Pilih menu di sebelah kiri untuk mulai mengelola website.</p>
+@endsection
