@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
@@ -149,6 +150,28 @@ Route::middleware('auth:web')->group(function () {
 Route::get('/tentang', function () {
     return view('tentang-kami');
 })->name('tentang');
+
+// Pemesanan tiket (wajib login)
+Route::middleware('auth:web')->controller(PemesananController::class)->group(function () {
+    // Pilih tiket & isi data → /pesan?tiket=ID untuk langsung memilih tiket tertentu
+    Route::get('/pesan', 'create')->name('pemesanan.create');
+    Route::post('/pesan', 'store')->name('pemesanan.store');
+
+    // Riwayat pesanan milik pengunjung
+    Route::get('/riwayat-pemesanan', 'riwayat')->name('pemesanan.riwayat');
+
+    Route::prefix('/pesan/{kodeBooking}')->name('pemesanan.')->group(function () {
+        Route::get('/pembayaran', 'pembayaran')->name('pembayaran');
+        Route::post('/pembayaran', 'simpanPembayaran')->name('pembayaran.simpan');
+        Route::get('/sukses', 'sukses')->name('sukses');
+        Route::get('/detail', 'detail')->name('detail');
+        Route::get('/e-ticket', 'eTicket')->name('e-ticket');
+
+        // Unggah ulang bukti kalau pembayaran ditolak admin
+        Route::get('/unggah-ulang', 'unggahUlang')->name('unggah-ulang');
+        Route::post('/unggah-ulang', 'simpanUnggahUlang')->name('unggah-ulang.simpan');
+    });
+});
 
 // Halaman admin (Kelola Tiket, Jadwal Show, dst.)
 require __DIR__.'/admin.php';

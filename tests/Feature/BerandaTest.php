@@ -47,6 +47,8 @@ class BerandaTest extends TestCase
             if (str_starts_with($link, '#')) {
                 // Link ke bagian halaman (#event) harus punya tujuannya
                 $this->assertStringContainsString('id="' . substr($link, 1) . '"', $html);
+            } elseif ($link === route('pemesanan.create')) {
+                $this->get($link)->assertRedirect(route('login')); // pesan tiket wajib login
             } elseif (str_starts_with($link, url('/'))) {
                 $this->get($link)->assertOk();
             }
