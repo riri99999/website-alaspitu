@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pesanan extends Model
 {
+    /** Diskon rombongan: minimal orang => persen, dari yang terbesar. */
+    public const DISKON_ROMBONGAN = [30 => 10, 20 => 7];
+
+    /** Mulai jumlah ini pembayarannya memakai QRIS rombongan. */
+    public const MINIMAL_ROMBONGAN = 20;
+
     protected $table = 'pesanan';
 
     protected $fillable = [
@@ -17,6 +23,7 @@ class Pesanan extends Model
         'tanggal_kunjungan',
         'catatan',
         'biaya_layanan',
+        'diskon_persen',
         'total_harga',
         'status',
     ];
@@ -25,6 +32,7 @@ class Pesanan extends Model
     {
         return [
             'tanggal_kunjungan' => 'date',
+            'diskon_persen' => 'integer',
         ];
     }
 
@@ -42,6 +50,39 @@ class Pesanan extends Model
     public function pembayaran(): HasOne
     {
         return $this->hasOne(Pembayaran::class, 'pesanan_id');
+    }
+
+    public static function persenDiskon(int $orang): int
+    {
+        foreach (self::DISKON_ROMBONGAN as $minimal => $persen) {
+            if ($orang >= $minimal) {
+                return $persen;
+            }
+        }
+
+        return 0;
+    }
+
+    public static function potongan(int $subtotal, int $persen): int
+    {
+        return (int) round($subtotal * $persen / 100);
+    }
+
+    /** Potongan harga pesanan ini dalam rupiah. */
+    public function nominalDiskon(): int
+    {
+        return $this->detailPesanan->sum(fn ($item) => self::potongan((int) $item->subtotal, (int) $this->diskon_persen));
+    }
+
+    public function rombongan(): bool
+    {
+        return $this->detailPesanan->sum('jumlah') >= self::MINIMAL_ROMBONGAN;
+    }
+
+    /** Foto QRIS di folder public. */
+    public function gambarQris(): string
+    {
+        return $this->rombongan() ? 'images/qris-rombongan.jpeg' : 'images/qris-perorangan.jpeg';
     }
 
     public function tiketSiap(): bool

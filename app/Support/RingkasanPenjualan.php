@@ -9,10 +9,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * Angka penjualan untuk kartu statistik admin.
  * Satu sumber untuk semua halaman, supaya angkanya selalu sama dengan Laporan Penjualan:
- * hanya pesanan terkonfirmasi, dan pendapatan tanpa biaya layanan.
+ * hanya pesanan terkonfirmasi, pendapatan sudah dipotong diskon rombongan dan tanpa biaya layanan.
  */
 class RingkasanPenjualan
 {
+    /** Harga setelah diskon. Pembulatannya sama dengan Pesanan::potongan(). */
+    public const NILAI = 'detail_pesanan.subtotal - ROUND(detail_pesanan.subtotal * pesanan.diskon_persen / 100.0)';
+
     public static function tiketTerjual(): int
     {
         return (int) self::terjual()->sum('detail_pesanan.jumlah');
@@ -20,7 +23,7 @@ class RingkasanPenjualan
 
     public static function pendapatan(): int
     {
-        return (int) self::terjual()->sum('detail_pesanan.subtotal');
+        return (int) self::terjual()->sum(DB::raw(self::NILAI));
     }
 
     /**
@@ -35,7 +38,7 @@ class RingkasanPenjualan
 
         $total = self::terjual()
             ->where('pesanan.created_at', '>=', $mulai)
-            ->selectRaw('DATE(pesanan.created_at) as tanggal, SUM(detail_pesanan.subtotal) as total')
+            ->selectRaw('DATE(pesanan.created_at) as tanggal, SUM(' . self::NILAI . ') as total')
             ->groupByRaw('DATE(pesanan.created_at)')
             ->pluck('total', 'tanggal');
 

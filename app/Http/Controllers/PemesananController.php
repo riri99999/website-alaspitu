@@ -102,7 +102,6 @@ class PemesananController extends Controller
             ->keyBy('id');
 
         $detailItems = [];
-        $subtotalSemua = 0;
 
         foreach ($dipilih as $tiketId => $jumlah) {
 
@@ -140,8 +139,6 @@ class PemesananController extends Controller
 
             $subtotal = (int) $tiket->harga * $jumlah;
 
-            $subtotalSemua += $subtotal;
-
             $detailItems[] = [
                 'tiket_id' => $tiket->id,
                 'jadwal_sesi_id' => $jadwalSesiId,
@@ -150,6 +147,11 @@ class PemesananController extends Controller
                 'subtotal' => $subtotal,
             ];
         }
+
+        // Diskon rombongan dihitung di sini, bukan dari angka yang dikirim form.
+        $diskonPersen = Pesanan::persenDiskon($dipilih->sum());
+        $totalHarga = collect($detailItems)
+            ->sum(fn ($item) => $item['subtotal'] - Pesanan::potongan($item['subtotal'], $diskonPersen));
 
         $nomorWhatsApp = preg_replace(
             '/\D+/',
@@ -160,7 +162,8 @@ class PemesananController extends Controller
         $pesanan = DB::transaction(function () use (
             $validated,
             $nomorWhatsApp,
-            $subtotalSemua,
+            $diskonPersen,
+            $totalHarga,
             $detailItems
         ) {
 
@@ -176,7 +179,8 @@ class PemesananController extends Controller
                 'tanggal_kunjungan' => $validated['tanggal_kunjungan'],
                 'catatan' => $validated['catatan'] ?? null,
                 'biaya_layanan' => 0,
-                'total_harga' => $subtotalSemua,
+                'diskon_persen' => $diskonPersen,
+                'total_harga' => $totalHarga,
                 'status' => 'menunggu_pembayaran',
             ]);
 

@@ -17,7 +17,8 @@
   <div class="container">
     <div class="daftar-judul">
       <h2>Pilihan Tiket</h2>
-      <p>Pilih tiket untuk kesenanganmu</p>
+      <p>Pilih tiket untuk kesenanganmu. Datang rombongan lebih hemat:
+        {{ collect(\App\Models\Pesanan::DISKON_ROMBONGAN)->reverse()->map(fn ($persen, $minimal) => "mulai {$minimal} orang diskon {$persen}%")->implode(', ') }}.</p>
     </div>
     @if ($tikets->isEmpty())
       <p class="kosong">Tiket belum tersedia. Cek lagi nanti, ya!</p>
