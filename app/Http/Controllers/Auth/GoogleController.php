@@ -54,7 +54,7 @@ class GoogleController extends Controller
 
             request()->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            return redirect(LoginController::tujuanPengunjung());
 
         } catch (\Exception $e) {
             return redirect('/login')->withErrors([

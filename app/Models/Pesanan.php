@@ -38,19 +38,10 @@ class Pesanan extends Model
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
     }
 
-    // Mengambil pembayaran terbaru
+    // 1 pesanan = 1 pembayaran (sesuai ERD). Unggah ulang bukti memperbarui data yang sama.
     public function pembayaran(): HasOne
     {
-        return $this->hasOne(Pembayaran::class, 'pesanan_id')
-            ->latestOfMany();
-    }
-
-    // Mengambil seluruh riwayat pembayaran
-    public function pembayaranSemua(): HasMany
-    {
-        return $this->hasMany(Pembayaran::class, 'pesanan_id')
-            ->orderBy('created_at')
-            ->orderBy('id');
+        return $this->hasOne(Pembayaran::class, 'pesanan_id');
     }
 
     public function tiketSiap(): bool
@@ -60,11 +51,10 @@ class Pesanan extends Model
 
     public function judulTiket(): string
     {
-        return $this->detailPesanan->map(fn ($item) => match ($item->tiket?->kategori) {
-            'Masuk' => 'Tiket Reguler',
-            'Premium' => 'Tiket Premium',
-            default => $item->tiket?->nama_tiket ?? 'Tiket Alas Pitu',
-        })->unique()->implode(', ');
+        return $this->detailPesanan
+            ->map(fn ($item) => $item->tiket?->nama_tiket ?? 'Tiket Alas Pitu')
+            ->unique()
+            ->implode(', ');
     }
 
     public function labelStatus(): string
@@ -73,7 +63,6 @@ class Pesanan extends Model
             $this->status === 'dibatalkan' => 'Dibatalkan',
             $this->tiketSiap() => 'Terverifikasi',
             $this->pembayaran?->status === 'ditolak' => 'Ditolak',
-            $this->pembayaran?->metode === 'bayar_di_tempat' => 'Bayar di Loket',
             $this->status === 'menunggu_pembayaran' => 'Menunggu Pembayaran',
             default => 'Menunggu Verifikasi',
         };

@@ -10,40 +10,31 @@ use App\Models\Tiket;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PemesananController extends Controller
 {
-    public function create(): View
-    {
-        $tikets = Tiket::where('status', 'aktif')
-            ->where('kategori', 'Masuk')
-            ->orderBy('id')
-            ->get();
+    /** Di storage/app/public. Admin membukanya lewat Konfirmasi Pesanan. */
+    private const FOLDER_BUKTI = 'bukti-pembayaran';
 
-        $jadwalSesis = JadwalSesi::orderBy('event_id')
+    // Halaman pesan: tiket yang tampil mengikuti Kelola Tiket di admin
+    public function create(Request $request): View
+    {
+        $tikets = Tiket::aktif()->orderBy('id')->get();
+        $tiket = $tikets->firstWhere('id', (int) $request->query('tiket')) ?? $tikets->first();
+
+        $jadwalSesis = JadwalSesi::where('event_id', $tiket?->event_id)
             ->orderBy('jam')
             ->get()
             ->groupBy('event_id');
 
-        return view('pemesanan.create', [
+        return view($tiket?->isPremium() ? 'pemesanan.create-premium' : 'pemesanan.create', [
             'tikets' => $tikets,
-            'jadwalSesis' => $jadwalSesis,
-            'biayaLayanan' => 0,
-        ]);
-    }
-
-    public function createPremium(): View
-    {
-        $tiket = Tiket::where('status', 'aktif')
-            ->where('kategori', 'Premium')
-            ->firstOrFail();
-
-        return view('pemesanan.create-premium', [
             'tiket' => $tiket,
+            'jadwalSesis' => $jadwalSesis,
             'biayaLayanan' => 0,
         ]);
     }
@@ -51,18 +42,6 @@ class PemesananController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_pemesan' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email_pemesan' => [
-                'required',
-                'email',
-                'max:255',
-            ],
-
             'no_whatsapp' => [
                 'required',
                 'string',
@@ -118,16 +97,9 @@ class PemesananController extends Controller
         }
 
         $tikets = Tiket::whereIn('id', $dipilih->keys())
-            ->where('status', 'aktif')
-            ->whereIn('kategori', ['Masuk', 'Premium'])
+            ->aktif()
             ->get()
             ->keyBy('id');
-
-        if ($tikets->pluck('kategori')->unique()->count() > 1) {
-            return back()->withInput()->withErrors([
-                'tiket' => 'Tiket Reguler dan Premium harus dipesan secara terpisah.',
-            ]);
-        }
 
         $detailItems = [];
         $subtotalSemua = 0;
@@ -179,10 +151,6 @@ class PemesananController extends Controller
             ];
         }
 
-        $email = mb_strtolower(
-            trim($validated['email_pemesan'])
-        );
-
         $nomorWhatsApp = preg_replace(
             '/\D+/',
             '',
@@ -191,28 +159,15 @@ class PemesananController extends Controller
 
         $pesanan = DB::transaction(function () use (
             $validated,
-            $email,
             $nomorWhatsApp,
             $subtotalSemua,
             $detailItems
         ) {
 
-            // Cari pelanggan berdasarkan email.
-            $user = User::whereRaw(
-                'LOWER(email) = ?',
-                [$email]
-            )->first();
-
-            // Buat pelanggan baru jika belum tersedia.
-            if (! $user) {
-                $user = new User();
-                $user->password = Str::random(40);
-            }
-
-            $user->nama = trim($validated['nama_pemesan']);
-            $user->email = $email;
-            $user->no_hp = $nomorWhatsApp;
-            $user->save();
+            // Pesanan selalu atas nama akun yang sedang login.
+            /** @var User $user */
+            $user = Auth::user();
+            $user->update(['no_hp' => $nomorWhatsApp]);
 
             // Simpan pesanan tanpa biaya tambahan.
             $pesanan = Pesanan::create([
@@ -240,20 +195,13 @@ class PemesananController extends Controller
             return $pesanan;
         });
 
-        // Batasi akses tamu pada pesanan yang dibuat dari sesi ini.
-        session()->push('pemesanan.ids', $pesanan->getKey());
-        session([
-            'pemesanan.email' => $email,
-            'pemesanan.no_whatsapp' => $nomorWhatsApp,
-        ]);
-
         return redirect()->route(
             'pemesanan.pembayaran',
             $pesanan->kode_booking
         );
     }
 
-    public function pembayaran(string $kodeBooking): View
+    public function pembayaran(string $kodeBooking): View|RedirectResponse
     {
         $pesanan = $this->pesananSaya()->with([
             'user',
@@ -263,6 +211,10 @@ class PemesananController extends Controller
         ])
             ->where('kode_booking', $kodeBooking)
             ->firstOrFail();
+
+        if ($pindah = $this->pindahJikaSudahBayar($pesanan)) {
+            return $pindah;
+        }
 
         return view(
             'pemesanan.pembayaran',
@@ -275,17 +227,14 @@ class PemesananController extends Controller
         string $kodeBooking
     ): RedirectResponse {
 
-        $metode = $request->input('metode');
-
         $validated = $request->validate([
             'metode' => [
                 'required',
-                'in:qris,bayar_di_tempat',
+                'in:qris',
             ],
 
             'bukti_bayar' => [
-                Rule::requiredIf($metode === 'qris'),
-                'nullable',
+                'required',
                 'file',
                 'mimes:jpg,jpeg,png,pdf',
                 'max:2048',
@@ -302,47 +251,23 @@ class PemesananController extends Controller
             $kodeBooking
         )->firstOrFail();
 
-        if ($pesanan->status === 'terkonfirmasi') {
-            return redirect()->route(
-                'pemesanan.sukses',
-                $kodeBooking
-            );
+        if ($pindah = $this->pindahJikaSudahBayar($pesanan)) {
+            return $pindah;
         }
 
-        $pathBukti = null;
+        $pathBukti = $request->file('bukti_bayar')->store(self::FOLDER_BUKTI, 'public');
 
-        if ($request->hasFile('bukti_bayar')) {
-            $pathBukti = $request->file('bukti_bayar')
-                ->store('bukti-pembayaran', 'public');
-        }
-
-        DB::transaction(function () use (
-            $pesanan,
-            $validated,
-            $pathBukti
-        ) {
-
-            $metodePembayaran = $validated['metode'];
-
-            // Setiap pembayaran disimpan sebagai riwayat baru.
+        DB::transaction(function () use ($pesanan, $validated, $pathBukti) {
             Pembayaran::create([
                 'pesanan_id' => $pesanan->id,
-                'metode' => $metodePembayaran,
+                'metode' => $validated['metode'],
                 'jumlah' => $pesanan->total_harga,
                 'bukti_bayar' => $pathBukti,
-                'status' => 'menunggu',
-                'catatan_admin' => null,
-                'tanggal_bayar' => $metodePembayaran === 'qris'
-                    ? now()
-                    : null,
-                'tanggal_verifikasi' => null,
+                'status' => Pembayaran::STATUS_MENUNGGU,
+                'tanggal_bayar' => now(),
             ]);
 
-            $pesanan->update([
-                'status' => $metodePembayaran === 'qris'
-                    ? 'menunggu_konfirmasi'
-                    : 'menunggu_pembayaran',
-            ]);
+            $pesanan->update(['status' => 'menunggu_konfirmasi']);
         });
 
         return redirect()->route(
@@ -358,7 +283,6 @@ class PemesananController extends Controller
             'detailPesanan.tiket.event',
             'detailPesanan.jadwalSesi',
             'pembayaran',
-            'pembayaranSemua',
         ])
             ->where('kode_booking', $kodeBooking)
             ->firstOrFail();
@@ -376,7 +300,6 @@ class PemesananController extends Controller
             'user',
             'detailPesanan.tiket.event',
             'detailPesanan.jadwalSesi',
-            'pembayaranSemua',
             'pembayaran',
         ])->where('kode_booking', $kodeBooking)
           ->firstOrFail();
@@ -387,16 +310,6 @@ class PemesananController extends Controller
             $pembayaranTerakhir &&
             $pembayaranTerakhir->status === 'ditolak',
             404
-        );
-
-        $jumlahTerverifikasi = (int) $pesanan
-            ->pembayaranSemua
-            ->where('status', 'diterima')
-            ->sum('jumlah');
-
-        $sisaTagihan = max(
-            0,
-            (int) $pesanan->total_harga - $jumlahTerverifikasi
         );
 
         $tanggalPenolakan = $pembayaranTerakhir->tanggal_verifikasi
@@ -410,16 +323,9 @@ class PemesananController extends Controller
             abort(403, 'Batas waktu unggah ulang bukti pembayaran telah berakhir.');
         }
 
-        $riwayatPembayaran = $pesanan->pembayaranSemua
-            ->sortByDesc('created_at')
-            ->values();
-
         return view('pemesanan.unggah-ulang', compact(
             'pesanan',
             'pembayaranTerakhir',
-            'riwayatPembayaran',
-            'jumlahTerverifikasi',
-            'sisaTagihan',
             'batasUnggahUlang'
         ));
     }
@@ -431,7 +337,6 @@ class PemesananController extends Controller
     ): RedirectResponse {
 
         $pesanan = $this->pesananSaya()->with([
-            'pembayaranSemua',
             'pembayaran',
         ])->where('kode_booking', $kodeBooking)
           ->firstOrFail();
@@ -466,47 +371,28 @@ class PemesananController extends Controller
             ],
         ]);
 
-        $jumlahTerverifikasi = (int) $pesanan
-            ->pembayaranSemua
-            ->where('status', 'diterima')
-            ->sum('jumlah');
+        $buktiLama = $pembayaranTerakhir->bukti_bayar;
+        $pathBukti = $validated['bukti_bayar']->store(self::FOLDER_BUKTI, 'public');
 
-        $sisaTagihan = max(
-            0,
-            (int) $pesanan->total_harga - $jumlahTerverifikasi
-        );
-
-        if ($sisaTagihan <= 0) {
-            return redirect()
-                ->route('pemesanan.sukses', $kodeBooking);
-        }
-
-        $pathBukti = $validated['bukti_bayar']
-            ->store('bukti-pembayaran', 'public');
-
-        DB::transaction(function () use (
-            $pesanan,
-            $pembayaranTerakhir,
-            $sisaTagihan,
-            $pathBukti
-        ) {
-
-            // Simpan sebagai riwayat pembayaran baru.
-            Pembayaran::create([
-                'pesanan_id' => $pesanan->id,
-                'metode' => $pembayaranTerakhir->metode,
-                'jumlah' => $sisaTagihan,
+        DB::transaction(function () use ($pesanan, $pembayaranTerakhir, $pathBukti) {
+            // Data pembayaran yang sama diperbarui, lalu admin memeriksa lagi dari awal.
+            $pembayaranTerakhir->update([
+                'jumlah' => $pesanan->total_harga,
                 'bukti_bayar' => $pathBukti,
-                'status' => 'menunggu',
-                'catatan_admin' => null,
+                'status' => Pembayaran::STATUS_MENUNGGU,
+                'alasan_penolakan' => null,
+                'admin_id' => null,
                 'tanggal_bayar' => now(),
                 'tanggal_verifikasi' => null,
             ]);
 
-            $pesanan->update([
-                'status' => 'menunggu_konfirmasi',
-            ]);
+            $pesanan->update(['status' => 'menunggu_konfirmasi']);
         });
+
+        // Bukti yang ditolak sudah tidak dipakai lagi
+        if ($buktiLama && str_starts_with($buktiLama, self::FOLDER_BUKTI . '/')) {
+            Storage::disk('public')->delete($buktiLama);
+        }
 
         return redirect()
             ->route('pemesanan.sukses', $kodeBooking)
@@ -517,9 +403,20 @@ class PemesananController extends Controller
     }
 
 
+    // Hanya pesanan milik akun yang sedang login
     private function pesananSaya(): \Illuminate\Database\Eloquent\Builder
     {
-        return Pesanan::query()->whereIn('id', session('pemesanan.ids', []));
+        return Pesanan::query()->where('user_id', Auth::id());
+    }
+
+    // Bukti cuma bisa dikirim sekali. Kalau ditolak, lewat halaman unggah ulang.
+    private function pindahJikaSudahBayar(Pesanan $pesanan): ?RedirectResponse
+    {
+        return match (true) {
+            $pesanan->status !== 'menunggu_pembayaran' => redirect()->route('pemesanan.sukses', $pesanan->kode_booking),
+            $pesanan->pembayaran !== null => redirect()->route('pemesanan.unggah-ulang', $pesanan->kode_booking),
+            default => null,
+        };
     }
 
     public function riwayat(Request $request): View

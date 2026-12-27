@@ -80,6 +80,12 @@ class Tiket extends Model
         return $this->status === self::STATUS_AKTIF;
     }
 
+    /** Dipakai untuk memilih gambar dan tampilan di halaman pemesanan. */
+    public function isPremium(): bool
+    {
+        return str_contains(strtolower($this->nama_tiket), 'premium');
+    }
+
     /** "Rp 25.000" */
     public function getHargaRupiahAttribute(): string
     {

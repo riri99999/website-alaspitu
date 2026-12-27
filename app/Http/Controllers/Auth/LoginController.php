@@ -38,13 +38,21 @@ class LoginController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            return redirect(self::tujuanPengunjung());
         }
 
         // Jika keduanya gagal
         return back()->withErrors([
             'email' => 'Email atau kata sandi salah.',
         ])->onlyInput('email');
+    }
+
+    // Balik ke halaman yang tadi mau dibuka (misalnya /pesan), kecuali halaman admin
+    public static function tujuanPengunjung(): string
+    {
+        $tujuan = session()->pull('url.intended');
+
+        return $tujuan && ! str_contains($tujuan, '/admin') ? $tujuan : route('dashboard');
     }
 
     // Logout Customer

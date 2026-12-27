@@ -3,7 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PemesananController;
-use App\Http\Controllers\TestingPembayaranController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
@@ -152,54 +151,27 @@ Route::get('/tentang', function () {
     return view('tentang-kami');
 })->name('tentang');
 
-// PEMESANAN
-Route::get('/pesan', [PemesananController::class, 'create'])
-    ->name('pemesanan.create');
+// Pemesanan tiket (wajib login)
+Route::middleware('auth:web')->controller(PemesananController::class)->group(function () {
+    // Pilih tiket & isi data → /pesan?tiket=ID untuk langsung memilih tiket tertentu
+    Route::get('/pesan', 'create')->name('pemesanan.create');
+    Route::post('/pesan', 'store')->name('pemesanan.store');
 
-Route::get('/pesan-premium', [PemesananController::class, 'createPremium'])
-    ->name('pemesanan.premium');
+    // Riwayat pesanan milik pengunjung
+    Route::get('/riwayat-pemesanan', 'riwayat')->name('pemesanan.riwayat');
 
-Route::post('/pesan', [PemesananController::class, 'store'])
-    ->name('pemesanan.store');
+    Route::prefix('/pesan/{kodeBooking}')->name('pemesanan.')->group(function () {
+        Route::get('/pembayaran', 'pembayaran')->name('pembayaran');
+        Route::post('/pembayaran', 'simpanPembayaran')->name('pembayaran.simpan');
+        Route::get('/sukses', 'sukses')->name('sukses');
+        Route::get('/detail', 'detail')->name('detail');
+        Route::get('/e-ticket', 'eTicket')->name('e-ticket');
 
-// PEMBAYARAN
-Route::get('/pesan/{kodeBooking}/pembayaran', [PemesananController::class, 'pembayaran'])
-    ->name('pemesanan.pembayaran');
-
-Route::post('/pesan/{kodeBooking}/pembayaran', [PemesananController::class, 'simpanPembayaran'])
-    ->name('pemesanan.pembayaran.simpan');
-
-// KONFIRMASI
-Route::get('/pesan/{kodeBooking}/sukses', [PemesananController::class, 'sukses'])
-    ->name('pemesanan.sukses');
-
-// RIWAYAT
-Route::get('/riwayat-pemesanan', [PemesananController::class, 'riwayat'])
-    ->name('pemesanan.riwayat');
-
-Route::get('/pesan/{kodeBooking}/detail', [PemesananController::class, 'detail'])
-    ->name('pemesanan.detail');
-
-// E-TICKET
-Route::get('/pesan/{kodeBooking}/e-ticket', [PemesananController::class, 'eTicket'])
-    ->name('pemesanan.e-ticket');
-
-// UNGGAH ULANG
-Route::get('/pesan/{kodeBooking}/unggah-ulang', [PemesananController::class, 'unggahUlang'])
-    ->name('pemesanan.unggah-ulang');
-
-Route::post('/pesan/{kodeBooking}/unggah-ulang', [PemesananController::class, 'simpanUnggahUlang'])
-    ->name('pemesanan.unggah-ulang.simpan');
-
-// PANEL TESTING
-Route::get('/testing/pembayaran', [TestingPembayaranController::class, 'index'])
-    ->name('testing.pembayaran.index');
-
-Route::post('/testing/pembayaran/{kodeBooking}/terima', [TestingPembayaranController::class, 'terima'])
-    ->name('testing.pembayaran.terima');
-
-Route::post('/testing/pembayaran/{kodeBooking}/tolak', [TestingPembayaranController::class, 'tolak'])
-    ->name('testing.pembayaran.tolak');
+        // Unggah ulang bukti kalau pembayaran ditolak admin
+        Route::get('/unggah-ulang', 'unggahUlang')->name('unggah-ulang');
+        Route::post('/unggah-ulang', 'simpanUnggahUlang')->name('unggah-ulang.simpan');
+    });
+});
 
 // Halaman admin (Kelola Tiket, Jadwal Show, dst.)
 require __DIR__.'/admin.php';
