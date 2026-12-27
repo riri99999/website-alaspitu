@@ -16,25 +16,14 @@
 
     $jumlahTiket = $pesanan->detailPesanan->sum('jumlah');
 
-    $jenisTiket = $pesanan->detailPesanan
-        ->map(fn ($detail) =>
-            $detail->tiket?->kategori === 'Premium'
-                ? 'Tiket Premium'
-                : 'Tiket Reguler'
-        )
-        ->unique()
-        ->implode(', ');
+    $jenisTiket = $pesanan->judulTiket();
 
-    $nominalPertama = (int) $jumlahTerverifikasi;
     $totalTagihan = (int) $pesanan->total_harga;
-    $sisa = (int) $sisaTagihan;
 
-    $alasanPenolakan = $pembayaranTerakhir->catatan_admin
+    $alasanPenolakan = $pembayaranTerakhir->alasan_penolakan
         ?: 'Bukti pembayaran belum sesuai dengan ketentuan. Silakan periksa kembali nominal dan bukti transfer.';
 
-    $metode = $pembayaranTerakhir->metode === 'qris'
-        ? 'QRIS'
-        : 'Bayar di Loket';
+    $metode = $pembayaranTerakhir->metode_label;
 
 
 @endphp
@@ -1090,24 +1079,6 @@
                         </strong>
                     </div>
 
-                    <div class="billing-row">
-                        <span>Pembayaran Terverifikasi</span>
-
-                        <strong>
-                            Rp{{ number_format($nominalPertama, 0, ',', '.') }}
-                        </strong>
-                    </div>
-
-                    <div class="billing-divider"></div>
-
-                    <div class="billing-row remaining">
-                        <span>Nominal Belum Terverifikasi</span>
-
-                        <strong>
-                            Rp{{ number_format($sisa, 0, ',', '.') }}
-                        </strong>
-                    </div>
-
                 </div>
 
 
@@ -1120,7 +1091,7 @@
 
                     <div class="history-list">
 
-                        @forelse($riwayatPembayaran as $riwayat)
+                        @forelse([$pembayaranTerakhir] as $riwayat)
 
                             @php
                                 $status = $riwayat->status;
@@ -1480,15 +1451,15 @@
 
                 <a href="{{ url('/') }}">Beranda</a>
 
-                <a href="{{ route('pemesanan.create') }}">Event</a>
+                <a href="{{ url('/') }}#event">Event</a>
 
-                <a href="{{ url('/') }}#contact">Contact</a>
+                <a href="{{ url('/') }}#kontak">Kontak</a>
             </div>
 
             <div>
                 <strong>Tentang Kami</strong>
 
-                <a href="{{ url('/') }}#tentang">
+                <a href="{{ route('tentang') }}">
                     Tentang Alas Pitu
                 </a>
             </div>
@@ -1498,17 +1469,17 @@
 
                 <div class="social-icons">
 
-                    <img
+                    <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img
                         src="{{ asset('images/icon-instagram.png') }}"
-                        alt="Instagram">
+                        alt="Instagram"></a>
 
-                    <img
+                    <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img
                         src="{{ asset('images/icon-tiktok.png') }}"
-                        alt="TikTok">
+                        alt="TikTok"></a>
 
-                    <img
+                    <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img
                         src="{{ asset('images/icon-location.png') }}"
-                        alt="Lokasi">
+                        alt="Lokasi"></a>
 
                 </div>
 

@@ -54,7 +54,7 @@
         $warna = 'rejected';
         $statusLabel = 'Ditolak';
         $judulStatus = 'Bukti Pembayaran Ditolak';
-        $deskripsiStatus = $pembayaran->catatan_admin ?: 'Petugas belum bisa memverifikasi bukti pembayaranmu.';
+        $deskripsiStatus = $pembayaran->alasan_penolakan ?: 'Petugas belum bisa memverifikasi bukti pembayaranmu.';
         $catatanInformasi = 'Periksa alasan penolakan dan unggah bukti yang sesuai tanpa memesan ulang.';
         $tombol = 'Unggah Ulang Bukti';
         $tujuan = route('pemesanan.unggah-ulang', $kode);
@@ -925,7 +925,7 @@
     <header class="hero">
         <div class="hero-inner">
 
-            <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}" class="back-link">
+            <a href="{{ route('pemesanan.create', ['tiket' => $pesanan->detailPesanan->first()?->tiket_id]) }}" class="back-link">
                 <svg viewBox="0 0 24 24" fill="none">
                     <path d="M15 4L7 12L15 20"
                         stroke="currentColor"
@@ -1341,13 +1341,13 @@
             <div>
                 <strong>Beranda</strong>
                 <a href="{{ url('/') }}">Beranda</a>
-                <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}">Event</a>
-                <a href="{{ url('/') }}#contact">Contact</a>
+                <a href="{{ url('/') }}#event">Event</a>
+                <a href="{{ url('/') }}#kontak">Kontak</a>
             </div>
 
             <div>
                 <strong>Tentang Kami</strong>
-                <a href="{{ url('/') }}#tentang">Tentang Alas Pitu</a>
+                <a href="{{ route('tentang') }}">Tentang Alas Pitu</a>
             </div>
 
             <div>
@@ -1355,20 +1355,20 @@
 
                 <div class="social-icons">
 
-                    <img
+                    <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img
                         src="{{ asset('images/icon-instagram.png') }}"
                         alt="Instagram"
-                    >
+                    ></a>
 
-                    <img
+                    <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img
                         src="{{ asset('images/icon-tiktok.png') }}"
                         alt="TikTok"
-                    >
+                    ></a>
 
-                    <img
+                    <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img
                         src="{{ asset('images/icon-location.png') }}"
                         alt="Lokasi"
-                    >
+                    ></a>
 
                 </div>
 

@@ -993,12 +993,12 @@
                     Beranda
                 </a>
 
-                <a href="{{ route('pemesanan.create') }}">
+                <a href="{{ url('/') }}#event">
                     Event
                 </a>
 
-                <a href="{{ url('/#contact') }}">
-                    Contact
+                <a href="{{ url('/') }}#kontak">
+                    Kontak
                 </a>
 
             </div>
@@ -1007,7 +1007,7 @@
 
                 <h3>Tentang Kami</h3>
 
-                <a href="{{ url('/#tentang') }}">
+                <a href="{{ route('tentang') }}">
                     Tentang Alas Pitu
                 </a>
 
@@ -1019,14 +1019,14 @@
 
                 <div class="sosmed">
 
-                    <img src="{{ asset('images/icon-instagram.png') }}"
-                         alt="Instagram">
+                    <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}"
+                         alt="Instagram"></a>
 
-                    <img src="{{ asset('images/icon-tiktok.png') }}"
-                         alt="TikTok">
+                    <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}"
+                         alt="TikTok"></a>
 
-                    <img src="{{ asset('images/icon-location.png') }}"
-                         alt="Lokasi">
+                    <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}"
+                         alt="Lokasi"></a>
 
                 </div>
 

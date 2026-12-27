@@ -11,11 +11,9 @@
 
     $total = $pesanan->total_harga;
 
-    $premium = $tiket?->kategori === 'Premium';
+    $premium = $tiket?->isPremium();
 
-    $namaTiket = $premium
-        ? 'Tiket Premium'
-        : 'Tiket Reguler';
+    $namaTiket = $pesanan->judulTiket();
 
     $gambarTiket = $premium
         ? 'images/tiket-premium.webp'
@@ -25,11 +23,7 @@
         ->locale('id')
         ->translatedFormat('d F Y');
 
-    $metode = match ($pembayaran?->metode) {
-        'qris' => 'QRIS',
-        'bayar_di_tempat' => 'Bayar di Loket',
-        default => 'Belum dipilih',
-    };
+    $metode = $pembayaran?->metode_label ?? 'Belum dipilih';
 
     $terverifikasi =
         $pesanan->status === 'terkonfirmasi'
@@ -1111,7 +1105,7 @@
                         <strong>Alasan Penolakan</strong>
 
                         <p>
-                            {{ $pembayaran->catatan_admin
+                            {{ $pembayaran->alasan_penolakan
                                 ?: 'Bukti pembayaran belum sesuai.' }}
                         </p>
 
@@ -1380,12 +1374,12 @@
 
                 <h4>Beranda</h4>
 
-                <a href="{{ route('pemesanan.create') }}">
+                <a href="{{ url('/') }}#event">
                     Event
                 </a>
 
-                <a href="{{ url('/') }}#contact">
-                    Contact
+                <a href="{{ url('/') }}#kontak">
+                    Kontak
                 </a>
 
             </div>
@@ -1393,7 +1387,7 @@
             <div class="footer-menu">
 
                 <h4>
-                    <a href="{{ url('/') }}#tentang">
+                    <a href="{{ route('tentang') }}">
                         Tentang Kami
                     </a>
                 </h4>
@@ -1406,14 +1400,14 @@
 
                 <div class="sosmed">
 
-                    <img src="{{ asset('images/icon-instagram.png') }}"
-                         alt="Instagram">
+                    <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}"
+                         alt="Instagram"></a>
 
-                    <img src="{{ asset('images/icon-tiktok.png') }}"
-                         alt="TikTok">
+                    <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}"
+                         alt="TikTok"></a>
 
-                    <img src="{{ asset('images/icon-location.png') }}"
-                         alt="Lokasi">
+                    <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}"
+                         alt="Lokasi"></a>
 
                 </div>
 

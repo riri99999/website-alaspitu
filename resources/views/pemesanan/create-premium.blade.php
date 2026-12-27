@@ -3,7 +3,7 @@
     $hargaTiket = (int) $tiket->harga;
     $biaya = (int) ($biayaLayanan ?? 0);
     $jumlahAwal = (int) old('tiket.' . $tiket->id, 1);
-    $jumlahAwal = max(1, min($jumlahAwal, (int) $tiket->kuota));
+    $jumlahAwal = max(1, min($jumlahAwal, min(100, $tiket->kuota)));
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -650,14 +650,15 @@
         height: auto;
     }
 }
-    </style>
+        .customer-grid input[readonly] { background: #f3f0e6; color: #666; }
+</style>
 </head>
 
 <body>
 
 <header class="hero">
     <div class="hero-inner">
-        <a href="{{ url()->previous() }}" class="back-link">
+        <a href="{{ url('/') }}" class="back-link">
             <span class="back-arrow">‹</span>
             <span>Kembali</span>
         </a>
@@ -706,6 +707,8 @@
             <section class="card">
                 <h2 class="section-title">Detail Booking</h2>
 
+                @include('pemesanan.pilih-tiket')
+
                 <div class="ticket-detail">
 
                     <img
@@ -735,7 +738,7 @@
                             name="tiket[{{ $tiket->id }}]"
                         value="{{ $jumlahAwal }}"
                                 min="1"
-                              max="{{ (int) $tiket->kuota }}"
+                              max="{{ min(100, $tiket->kuota) }}"
                                readonly
 >
 
@@ -776,6 +779,11 @@
                 <section class="customer-section">
                     <h2 class="section-title">Detail Pemesan</h2>
 
+                    <p style="margin:0 0 14px;font-size:12px;color:#777;">
+                        Nama dan email diambil dari akunmu.
+                        <a href="{{ route('profile.index') }}" style="color:#205b3e;text-decoration:underline;">Ubah di Profil Saya</a>
+                    </p>
+
                     <div class="customer-grid">
 
                         <div class="field">
@@ -787,17 +795,12 @@
                                 class="field-input"
                                 type="text"
                                 id="nama_pemesan"
-                                name="nama_pemesan"
-                                value="{{ old('nama_pemesan') }}"
-                                placeholder="Masukan Nama Lengkap"
+                                value="{{ auth()->user()->nama }}"
                                 maxlength="255"
                                 autocomplete="name"
-                                required
+                                readonly
                             >
 
-                            @error('nama_pemesan')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
                         </div>
 
                         <div class="field">
@@ -809,17 +812,12 @@
                                 class="field-input"
                                 type="email"
                                 id="email_pemesan"
-                                name="email_pemesan"
-                                value="{{ old('email_pemesan') }}"
-                                placeholder="Masukan Email"
+                                value="{{ auth()->user()->email }}"
                                 maxlength="255"
                                 autocomplete="email"
-                                required
+                                readonly
                             >
 
-                            @error('email_pemesan')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
                         </div>
 
                         <div class="field">
@@ -832,7 +830,7 @@
                                 type="tel"
                                 id="no_whatsapp"
                                 name="no_whatsapp"
-                                value="{{ old('no_whatsapp') }}"
+                                value="{{ old('no_whatsapp', auth()->user()->no_hp) }}"
                                 placeholder="Masukan Nomor Whatsapp"
                                 maxlength="20"
                                 inputmode="tel"
@@ -896,7 +894,7 @@
 
                     <div class="summary-row">
                         <span>Jenis Tiket</span>
-                        <strong>Premium</strong>
+                        <strong>{{ $tiket->nama_tiket }}</strong>
                     </div>
 
                     <div class="summary-row">
@@ -945,9 +943,7 @@
 
                     <span>
                         Saya menyetujui
-                        <a href="#" style="text-decoration:underline;color:var(--green)">
-                            syarat dan ketentuan
-                        </a>
+                        syarat dan ketentuan
                         pemesanan.
                     </span>
                 </label>
@@ -975,28 +971,24 @@
 
         <div>
             <h3>Beranda</h3>
-            <a href="/">Beranda</a>
-            <a href="{{ route('pemesanan.create') }}">Event</a>
-            <a href="/#contact">Contact</a>
+            <a href="{{ url('/') }}">Beranda</a>
+            <a href="{{ url('/') }}#event">Event</a>
+            <a href="{{ url('/') }}#kontak">Kontak</a>
         </div>
 
         <div>
             <h3>Tentang Kami</h3>
-            <a href="/#tentang">Tentang Alas Pitu</a>
+            <a href="{{ route('tentang') }}">Tentang Alas Pitu</a>
         </div>
 
         <div>
             <h3>Follow Us</h3>
             <div class="footer-socials">
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                    <img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram">
-                </a>
+                <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
 
-                <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer">
-                    <img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok">
-                </a>
+                <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
 
-                <img src="{{ asset('images/icon-location.png') }}" alt="Lokasi">
+                <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
             </div>
         </div>
 

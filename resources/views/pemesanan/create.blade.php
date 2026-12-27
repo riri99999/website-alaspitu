@@ -633,13 +633,13 @@
                 margin-top: 35px;
             }
         }
-    </style>
+        .customer-grid input[readonly] { background: #f3f0e6; color: #666; }
+</style>
 </head>
 
 <body>
 
 @php
-    $tiket = $tikets->firstWhere('nama_tiket', 'Tiket Masuk') ?? $tikets->first();
     $jumlahAwal = $tiket ? (int) old('tiket.' . $tiket->id, 1) : 0;
     $namaTampilan = $tiket?->nama_tiket ?? 'Tiket Reguler';
     $hargaTiket = $tiket ? (int) $tiket->harga : 0;
@@ -707,6 +707,8 @@
 
                 <h2 class="section-title">Detail Booking</h2>
 
+                @include('pemesanan.pilih-tiket')
+
                 @if ($tiket)
 
                     <div class="ticket-detail">
@@ -742,7 +744,7 @@
                                         name="tiket[{{ $tiket->id }}]"
                                         value="{{ $jumlahAwal }}"
                                         min="0"
-                                        max="{{ (int) $tiket->kuota }}"
+                                        max="{{ min(100, $tiket->kuota) }}"
                                         readonly
                                     >
 
@@ -798,7 +800,7 @@
 
                 @else
 
-                    <p>Tiket reguler belum tersedia. Silakan hubungi pengelola Alas Pitu.</p>
+                    <p>Tiket belum tersedia. Silakan hubungi pengelola Alas Pitu.</p>
 
                 @endif
 
@@ -807,6 +809,11 @@
                     <h3 class="section-title" style="font-size:16px;">
                         Detail Pemesan
                     </h3>
+
+                    <p style="margin:0 0 14px;font-size:12px;color:#777;">
+                        Nama dan email diambil dari akunmu.
+                        <a href="{{ route('profile.index') }}" style="color:#205b3e;text-decoration:underline;">Ubah di Profil Saya</a>
+                    </p>
 
                     <div class="customer-grid">
 
@@ -818,12 +825,10 @@
                             <input
                                 type="text"
                                 id="nama_pemesan"
-                                name="nama_pemesan"
-                                value="{{ old('nama_pemesan') }}"
-                                placeholder="Masukan Nama Lengkap"
+                                value="{{ auth()->user()->nama }}"
                                 maxlength="255"
                                 autocomplete="name"
-                                required
+                                readonly
                             >
                         </div>
 
@@ -835,12 +840,10 @@
                             <input
                                 type="email"
                                 id="email_pemesan"
-                                name="email_pemesan"
-                                value="{{ old('email_pemesan') }}"
-                                placeholder="Masukan Email"
+                                value="{{ auth()->user()->email }}"
                                 maxlength="255"
                                 autocomplete="email"
-                                required
+                                readonly
                             >
                         </div>
 
@@ -853,7 +856,7 @@
                                 type="tel"
                                 id="no_whatsapp"
                                 name="no_whatsapp"
-                                value="{{ old('no_whatsapp') }}"
+                                value="{{ old('no_whatsapp', auth()->user()->no_hp) }}"
                                 placeholder="Masukan Nomor WhatsApp"
                                 maxlength="20"
                                 autocomplete="tel"
@@ -890,7 +893,7 @@
 
                     <img
                         src="{{ asset('images/tiket-premium.webp') }}"
-                        alt="Tiket Reguler Alas Pitu"
+                        alt="{{ $namaTampilan }}"
                     >
 
                     <span class="summary-product-name">
@@ -981,13 +984,13 @@
 
         <div>
             <h3 class="footer-heading">Beranda</h3>
-            <a class="footer-link" href="/">Event</a>
-            <a class="footer-link" href="/">Contact</a>
+            <a class="footer-link" href="{{ url('/') }}#event">Event</a>
+            <a class="footer-link" href="{{ url('/') }}#kontak">Kontak</a>
         </div>
 
         <div>
             <h3 class="footer-heading">Tentang Kami</h3>
-            <a class="footer-link" href="/">Blog</a>
+            <a class="footer-link" href="{{ route('tentang') }}">Tentang Alas Pitu</a>
         </div>
 
         <div>
@@ -995,17 +998,11 @@
 
             <div class="footer-socials">
 
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">
-                    <img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram">
-                </a>
+                <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
 
-                <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer">
-                    <img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok">
-                </a>
+                <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
 
-                <a href="#" aria-label="Lokasi Alas Pitu">
-                    <img src="{{ asset('images/icon-location.png') }}" alt="Lokasi">
-                </a>
+                <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
 
             </div>
         </div>
@@ -1062,10 +1059,10 @@
             jumlah + ' Orang';
 
         document.getElementById('summaryDate').textContent =
-            formatTanggal(inputTanggal.value);
+            formatTanggal(inputTanggal?.value);
     }
 
-    document.getElementById('minusQty').addEventListener('click', function () {
+    document.getElementById('minusQty')?.addEventListener('click', function () {
 
         const current = Number(inputJumlah.value) || 0;
 
@@ -1075,7 +1072,7 @@
 
     });
 
-    document.getElementById('plusQty').addEventListener('click', function () {
+    document.getElementById('plusQty')?.addEventListener('click', function () {
 
         const current = Number(inputJumlah.value) || 0;
         const maximum = Number(inputJumlah.max) || 999;
@@ -1086,11 +1083,11 @@
 
     });
 
-    inputTanggal.addEventListener('change', updateRingkasan);
+    inputTanggal?.addEventListener('change', updateRingkasan);
 
     document.getElementById('bookingForm').addEventListener('submit', function (event) {
 
-        const jumlah = Number(inputJumlah.value) || 0;
+        const jumlah = Number(inputJumlah?.value) || 0;
 
         if (jumlah < 1) {
             event.preventDefault();

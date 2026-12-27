@@ -2,11 +2,9 @@
     $jumlahTiket = $pesanan->detailPesanan->sum('jumlah');
     $subtotalTiket = $pesanan->detailPesanan->sum('subtotal');
     $namaTiket = $pesanan->detailPesanan->first()?->tiket?->nama_tiket ?? 'Tiket Alas Pitu';
-    $kategoriTiket = $pesanan->detailPesanan->first()?->tiket?->kategori;
-
-$gambarTiket = $kategoriTiket === 'Premium'
-    ? 'images/tiket-premium.webp'
-    : 'images/kolam.png';
+    $gambarTiket = $pesanan->detailPesanan->first()?->tiket?->isPremium()
+        ? 'images/tiket-premium.webp'
+        : 'images/kolam.png';
 
     $namaBulan = [
         1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
@@ -18,18 +16,6 @@ $gambarTiket = $kategoriTiket === 'Premium'
     $tanggalKunjungan = $pesanan->tanggal_kunjungan;
     $metodeDipilih = old('metode', 'qris');
 
-    // Nomor mengikuti contoh desain Figma. Ubah jika nomor DANA/GoPay resmi berbeda.
-    $danaNumber = '0812 3456 7890';
-    $danaAccountName = 'Alas Pitu Baturraden';
-
-    // GoPay dibuat sama seperti DANA; ubah jika akun GoPay memakai nomor berbeda.
-    $gopayNumber = '0812 3456 7890';
-    $gopayAccountName = 'Alas Pitu Baturraden';
-
-    // Contoh rekening sesuai desain Figma. Pastikan data rekening resmi sebelum dipakai.
-    $bankName = 'BCA (Bank Central Asia)';
-    $bankAccountNumber = '1234 5678 90';
-    $bankAccountName = 'Alas Pitu Baturraden';
 @endphp
 
 <!DOCTYPE html>
@@ -40,7 +26,7 @@ $gambarTiket = $kategoriTiket === 'Premium'
     <title>Pembayaran Alas Pitu</title>
  
 
-@vite('resources/css/app.css')
+    <link rel="stylesheet" href="{{ asset('css/pembayaran.css') }}">
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -50,7 +36,7 @@ $gambarTiket = $kategoriTiket === 'Premium'
 <body>
 
 <header class="hero">
-    <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}" class="back">
+    <a href="{{ route('pemesanan.create', ['tiket' => $pesanan->detailPesanan->first()?->tiket_id]) }}" class="back">
         ← &nbsp; Kembali
     </a>
 
@@ -100,16 +86,6 @@ $gambarTiket = $kategoriTiket === 'Premium'
                     <span>QRIS</span>
                 </label>
 
-<label class="method-card">
-    <input type="radio" name="metode" value="bayar_di_tempat"
-        {{ $metodeDipilih === 'bayar_di_tempat' ? 'checked' : '' }}>
-
-    <img class="method-logo"
-         src="{{ asset('images/bank.png') }}"
-         alt="Bayar di Tempat">
-
-    <span>Bayar di Tempat</span>
-</label>
 
             </div>
 
@@ -120,7 +96,7 @@ $gambarTiket = $kategoriTiket === 'Premium'
             <div class="notice">
                 <span class="notice-icon">!</span>
                 <span id="payment-instruction">
-                    Pilih metode pembayaran, lalu ikuti informasi pembayaran yang ditampilkan.
+                    Silakan scan QRIS dan unggah bukti pembayaran.
                 </span>
             </div>
 
@@ -143,45 +119,6 @@ $gambarTiket = $kategoriTiket === 'Premium'
                 Setelah itu unggah bukti pembayaran.
             </div>
         </div>
-    </div>
-</div>
-
-<!-- PANEL BAYAR DI TEMPAT -->
-<div class="payment-panel bayar-tempat-panel" id="bayar-tempat-panel">
-    <div class="dana-info-card">
-
-        <div class="dana-info-row">
-            <div class="dana-info-text">
-                <span class="dana-info-label">Metode Pembayaran</span>
-                <strong class="dana-info-value">
-                    Bayar Langsung di Loket
-                </strong>
-            </div>
-        </div>
-
-        <div class="dana-info-row">
-            <div class="dana-info-text">
-                <span class="dana-info-label">Kode Booking</span>
-                <strong class="dana-info-value">
-                    {{ $pesanan->kode_booking }}
-                </strong>
-            </div>
-        </div>
-
-        <div class="dana-info-row">
-            <div class="dana-info-text">
-                <span class="dana-info-label">Total Pembayaran</span>
-                <strong class="dana-info-value">
-                    Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
-                </strong>
-            </div>
-        </div>
-
-        <div class="qr-help">
-            Tunjukkan kode booking kepada petugas
-            dan lakukan pembayaran langsung di loket.
-        </div>
-
     </div>
 </div>
 
@@ -226,7 +163,7 @@ $gambarTiket = $kategoriTiket === 'Premium'
             @enderror
             </div>
 
-            <a href="{{ ($pesanan->detailPesanan->first()?->tiket?->kategori === 'Premium' ? route('pemesanan.premium') : route('pemesanan.create')) }}" class="previous">
+            <a href="{{ route('pemesanan.create', ['tiket' => $pesanan->detailPesanan->first()?->tiket_id]) }}" class="previous">
                 ← &nbsp; Sebelumnya
             </a>
 
@@ -237,7 +174,7 @@ $gambarTiket = $kategoriTiket === 'Premium'
             <h2>Ringkasan Pesanan</h2>
 
             <div class="ticket-preview">
-                <img src="{{ asset($gambarTiket) }}" alt="{{ $namaTiket }}">/* RESPONSIVE */
+                <img src="{{ asset($gambarTiket) }}" alt="{{ $namaTiket }}">
                 <strong>{{ $namaTiket }}</strong>
             </div>
 
@@ -281,7 +218,7 @@ $gambarTiket = $kategoriTiket === 'Premium'
 
                 <span>
                     Saya menyetujui
-                    <a href="#">syarat dan ketentuan</a>
+                    syarat dan ketentuan
                     pemesanan.
                 </span>
             </label>
@@ -312,21 +249,21 @@ $gambarTiket = $kategoriTiket === 'Premium'
     <div class="footer-links">
         <div>
             <strong>Beranda</strong>
-            <span>Event</span>
-            <span>Contact</span>
+            <a href="{{ url('/') }}#event">Event</a>
+            <a href="{{ url('/') }}#kontak">Kontak</a>
         </div>
 
         <div>
             <strong>Tentang Kami</strong>
-            <span>Blog</span>
+            <a href="{{ route('tentang') }}">Tentang Alas Pitu</a>
         </div>
 
         <div>
             <strong>Follow Us</strong>
             <div class="social-icons">
-                <img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram">
-                <img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok">
-                <img src="{{ asset('images/icon-location.png') }}" alt="Lokasi">
+                <a href="https://www.instagram.com/alaspitu_baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
+                <a href="https://www.tiktok.com/@alaspitubaturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
+                <a href="https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
             </div>
         </div>
     </div>
@@ -388,74 +325,6 @@ $gambarTiket = $kategoriTiket === 'Premium'
         fileSize.textContent = '';
     });
 
-   const qrisPanel = document.getElementById('qris-panel');
-const tempatPanel = document.getElementById('bayar-tempat-panel');
-const uploadSection = document.getElementById('upload-section');
-const paymentInstruction = document.getElementById('payment-instruction');
-const confirmButton = document.querySelector('.confirm-button');
-
-function updatePaymentMethod(method) {
-    const isTempat = method === 'bayar_di_tempat';
-
-    qrisPanel.hidden = isTempat;
-    tempatPanel.hidden = !isTempat;
-    uploadSection.hidden = isTempat;
-    inputBukti.required = !isTempat;
-
-    paymentInstruction.textContent = isTempat
-        ? 'Silakan lakukan pembayaran langsung di loket.'
-        : 'Silakan scan QRIS dan unggah bukti pembayaran.';
-
-    confirmButton.textContent = isTempat
-        ? 'Konfirmasi Pesanan →'
-        : 'Konfirmasi Pembayaran →';
-}
-
-document.querySelectorAll('[name="metode"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-        updatePaymentMethod(radio.value);
-    });
-});
-
-updatePaymentMethod(
-    document.querySelector('[name="metode"]:checked').value
-);
-    document.querySelectorAll('[data-copy-value]').forEach(function (button) {
-        button.addEventListener('click', async function () {
-            const value = this.dataset.copyValue;
-            const originalText = this.innerHTML;
-
-            try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(value);
-                } else {
-                    const temporaryInput = document.createElement('textarea');
-                    temporaryInput.value = value;
-                    temporaryInput.style.position = 'fixed';
-                    temporaryInput.style.opacity = '0';
-                    document.body.appendChild(temporaryInput);
-                    temporaryInput.select();
-                    document.execCommand('copy');
-                    temporaryInput.remove();
-                }
-
-                this.textContent = 'Tersalin ✓';
-                const visibleFeedback = Array.from(document.querySelectorAll('.copy-feedback'))
-                    .find((element) => element.offsetParent !== null);
-                if (visibleFeedback) visibleFeedback.textContent = 'Berhasil disalin.';
-            } catch (error) {
-                const visibleFeedback = Array.from(document.querySelectorAll('.copy-feedback'))
-                    .find((element) => element.offsetParent !== null);
-                if (visibleFeedback) {
-                    visibleFeedback.textContent = 'Tidak bisa menyalin otomatis. Silakan salin manual.';
-                }
-            }
-
-            setTimeout(() => {
-                this.innerHTML = originalText;
-            }, 1400);
-        });
-    });
 </script>
 
 </body>
