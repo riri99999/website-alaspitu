@@ -72,4 +72,27 @@ class JadwalShowTest extends TestCase
         $this->admin()->delete("/admin/show/{$show->id}")->assertSessionHas('error');
         $this->assertDatabaseHas('event', ['id' => $show->id]);
     }
+
+    public function test_jam_yang_sudah_dipesan_tidak_bisa_dihapus(): void
+    {
+        $sesi = \App\Models\DetailPesanan::whereNotNull('jadwal_sesi_id')->first()->jadwalSesi;
+
+        $this->admin()->put("/admin/show/{$sesi->event_id}", [
+            'nama_event' => 'Show', 'hari' => ['Sab'], 'jam' => ['08:15'], 'aksi' => 'terbit',
+        ])->assertSessionHasErrors('jam');
+
+        $this->assertDatabaseHas('jadwal_sesi', ['id' => $sesi->id, 'hari' => $sesi->hari]);
+    }
+
+    public function test_tab_kelola_website_saling_terhubung(): void
+    {
+        $this->admin()->get('/admin/show')->assertOk()
+            ->assertSee(route('admin.beranda.page', 'beranda'), false)
+            ->assertSee(route('admin.beranda.page', 'tentang-kami'), false)
+            ->assertDontSee('href="#"', false);
+
+        $this->admin()->get(route('admin.beranda.page', 'tentang-kami'))->assertOk()
+            ->assertSee(route('admin.show.index'), false)
+            ->assertSee(route('tentang'), false);
+    }
 }
