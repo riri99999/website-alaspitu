@@ -25,6 +25,14 @@ class Teks
         };
     }
 
+    /** "0822..." → alamat chat WhatsApp (62822...). Kosong kalau nomornya belum diisi. */
+    public static function wa(?string $nomor, string $pesan = ''): string
+    {
+        $nomor = preg_replace(['/\D+/', '/^0/'], ['', '62'], (string) $nomor);
+
+        return $nomor === '' ? '' : "https://wa.me/{$nomor}" . ($pesan === '' ? '' : '?text=' . rawurlencode($pesan));
+    }
+
     /** "@alaspitu" atau alamat lengkap → alamat lengkap. */
     public static function sosmed(?string $akun, string $situs): string
     {

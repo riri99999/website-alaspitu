@@ -37,6 +37,7 @@
         <div class="akun-menu">
           <a href="{{ route('profile.index') }}">Profil Saya</a>
           <a href="{{ route('pemesanan.riwayat') }}">Riwayat Pesanan</a>
+          <a href="{{ route('ulasan.tulis') }}">Beri Rating</a>
           <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit">Keluar</button>
@@ -69,6 +70,7 @@
       <div class="footer-col">
         <h5>Tentang Kami</h5>
         <a href="{{ route('tentang') }}">Tentang Alas Pitu</a>
+        <a href="{{ route('ulasan') }}">Ulasan Pengunjung</a>
       </div>
       <div class="footer-col">
         <h5>Follow Us</h5>
@@ -76,6 +78,7 @@
           <a href="{{ $instagram }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
           <a href="{{ $tiktok }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
           <a href="{{ $lokasi }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
+          @include('pengunjung.ikon-wa')
         </div>
       </div>
     </div>
@@ -83,6 +86,7 @@
   </div>
 </footer>
 
+@include('pengunjung.tombol-wa')
 @stack('scripts')
 </body>
 </html>
