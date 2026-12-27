@@ -1,19 +1,10 @@
 @php
-    $bulanIndonesia = [
-        1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
-        4 => 'April', 5 => 'Mei', 6 => 'Juni',
-        7 => 'Juli', 8 => 'Agustus', 9 => 'September',
-        10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-    ];
+    use BaconQrCode\Renderer\ImageRenderer;
+    use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+    use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+    use BaconQrCode\Writer;
 
-    $tanggalKunjungan = $pesanan->tanggal_kunjungan;
-
-    $tanggalLabel = $tanggalKunjungan
-        ? $tanggalKunjungan->format('d') . ' ' .
-          $bulanIndonesia[(int) $tanggalKunjungan->format('n')] . ' ' .
-          $tanggalKunjungan->format('Y')
-        : '-';
-
+    $tanggalLabel = $pesanan->tanggal_kunjungan?->locale('id')->translatedFormat('d F Y') ?? '-';
     $jumlahTiket = $pesanan->detailPesanan->sum('jumlah');
 
     $wahanaList = $pesanan->detailPesanan
@@ -24,40 +15,69 @@
         ->values()
         ->implode(', ');
 
-$statusPembayaran = $pesanan->pembayaran?->status;
-$metodePembayaran = $pesanan->pembayaran?->metode;
+    $pembayaran = $pesanan->pembayaran;
+    $kode = $pesanan->kode_booking;
+    $siap = $pesanan->tiketSiap();
+    $batal = $pesanan->status === 'dibatalkan';
+    $ditolak = !$batal && $pembayaran?->status === 'ditolak';
+    $loket = $pembayaran?->metode === 'bayar_di_tempat';
+    $menunggu = !$batal && !$siap && !$ditolak && !$loket
+        && $pembayaran?->status === 'menunggu' && !empty($pembayaran->bukti_bayar);
+    $lewat = $pesanan->tanggal_kunjungan?->format('Y-m-d') < now('Asia/Jakarta')->toDateString();
 
-$pembayaranBerhasil = $statusPembayaran === 'diterima'
-    || $pesanan->status === 'terkonfirmasi';
+    $warna = 'pending';
+    $tombol = 'Lihat Status';
+    $tujuan = route('pemesanan.detail', $kode);
 
-$pembayaranDitolak = $statusPembayaran === 'ditolak';
-$bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
-
-    if ($pembayaranBerhasil) {
-        $statusLabel = 'Pembayaran Terverifikasi';
+    if ($batal) {
+        $warna = 'rejected';
+        $statusLabel = 'Dibatalkan';
+        $judulStatus = 'Pesanan Dibatalkan';
+        $deskripsiStatus = 'Tiket untuk pesanan ini tidak berlaku.';
+        $catatanInformasi = 'Buka riwayat untuk melihat pesanan lainnya.';
+        $tombol = 'Riwayat Pemesanan';
+        $tujuan = route('pemesanan.riwayat');
+    } elseif ($siap) {
+        $warna = 'success';
+        $statusLabel = 'Terverifikasi';
         $judulStatus = 'Pembayaran Berhasil!';
-        $deskripsiStatus = 'Terima kasih telah melakukan pemesanan. E-Ticket kamu sudah siap digunakan.';
-        $catatanInformasi = 'Simpan QR Code booking dan tunjukkan kepada petugas saat memasuki wahana.';
-    } elseif ($pembayaranDitolak) {
-        $statusLabel = 'Pembayaran Ditolak';
+        $deskripsiStatus = 'Terima kasih sudah memesan tiket di Alas Pitu.';
+        $catatanInformasi = $lewat
+            ? 'Tanggal kunjungan sudah lewat. Tiket ini tidak berlaku lagi.'
+            : 'Tunjukkan QR Code kepada petugas pada tanggal kunjungan.';
+        $tombol = 'Unduh E Ticket';
+        $tujuan = route('pemesanan.e-ticket', ['kodeBooking' => $kode, 'unduh' => 1]);
+
+        $renderer = new ImageRenderer(new RendererStyle(320, 4), new SvgImageBackEnd());
+        $qr = base64_encode((new Writer($renderer))->writeString($kode));
+    } elseif ($ditolak) {
+        $warna = 'rejected';
+        $statusLabel = 'Ditolak';
         $judulStatus = 'Bukti Pembayaran Ditolak';
-        $deskripsiStatus = 'Maaf, bukti pembayaran yang kamu kirim belum dapat kami verifikasi. Silakan unggah ulang bukti pembayaran yang benar.';
-        $catatanInformasi = 'Silakan periksa kembali bukti pembayaran dan unggah ulang agar pesanan dapat diproses.';
-    } elseif ($bayarDiLoket) {
+        $deskripsiStatus = $pembayaran->catatan_admin ?: 'Petugas belum bisa memverifikasi bukti pembayaranmu.';
+        $catatanInformasi = 'Periksa alasan penolakan dan unggah bukti yang sesuai tanpa memesan ulang.';
+        $tombol = 'Unggah Ulang Bukti';
+        $tujuan = route('pemesanan.unggah-ulang', $kode);
+    } elseif (!$pembayaran) {
+        $statusLabel = 'Belum Dibayar';
+        $judulStatus = 'Lanjutkan Pembayaran';
+        $deskripsiStatus = 'Pesananmu sudah tercatat.';
+        $catatanInformasi = 'Pilih metode pembayaran untuk melanjutkan.';
+        $tombol = 'Bayar Sekarang';
+        $tujuan = route('pemesanan.pembayaran', $kode);
+    } elseif ($loket && $pembayaran->status === 'menunggu') {
         $statusLabel = 'Bayar di Loket';
         $judulStatus = 'Pemesanan Berhasil!';
-        $deskripsiStatus = 'Pesanan kamu sudah tercatat. Selesaikan pembayaran langsung di loket Alas Pitu.';
-        $catatanInformasi = 'Tunjukkan kode booking kepada petugas loket untuk menyelesaikan pembayaran.';
+        $deskripsiStatus = 'Selesaikan pembayaran langsung di loket Alas Pitu.';
+        $catatanInformasi = 'Tunjukkan kode booking kepada petugas loket.';
     } else {
         $statusLabel = 'Menunggu Verifikasi';
-        $judulStatus = 'Bukti Pembayaran Diterima';
-        $deskripsiStatus = 'Terima kasih! Bukti pembayaranmu sudah diterima dan sedang diperiksa oleh petugas.';
-        $catatanInformasi = 'Simpan kode booking. QR Code dapat digunakan setelah pembayaran terverifikasi.';
+        $judulStatus = $menunggu ? 'Bukti Pembayaran Diterima' : 'Menunggu Konfirmasi';
+        $deskripsiStatus = $menunggu
+            ? 'Terima kasih! Petugas sedang memeriksa bukti pembayaranmu.'
+            : 'Periksa detail pesanan untuk melihat status terbaru.';
+        $catatanInformasi = 'QR Code akan muncul setelah petugas mengonfirmasi pembayaran.';
     }
-
-    $qrPayload = $pembayaranBerhasil
-        ? $pesanan->kode_booking
-        : 'PENDING-' . $pesanan->kode_booking;
 @endphp
 
 <!DOCTYPE html>
@@ -409,26 +429,10 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
             font-weight: 800;
         }
 
-        .copy-button {
-            display: grid;
-            place-items: center;
-            width: 30px;
-            height: 30px;
-            padding: 0;
-            border: 0;
-            border-radius: 5px;
-            background: transparent;
-            color: var(--green);
-            cursor: pointer;
-        }
-
-        .copy-button:hover {
-            background: rgba(32,91,62,.12);
-        }
-
-        .copy-button svg {
-            width: 20px;
-            height: 20px;
+        .booking-code-content strong {
+            user-select: all;
+            cursor: text;
+            overflow-wrap: anywhere;
         }
 
         /* BUTTONS */
@@ -556,30 +560,15 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
             background: white;
         }
 
-        #booking-qrcode,
-        #booking-qrcode canvas,
-        #booking-qrcode img {
+        .qr-frame img, .qr-preview {
             display: block;
-            width: 135px !important;
-            height: 135px !important;
+            width: 100%;
+            height: 100%;
         }
 
-        .qr-frame.is-blurred #booking-qrcode canvas,
-        .qr-frame.is-blurred #booking-qrcode img {
-            filter: blur(5px);
-            opacity: .55;
-        }
-
-        .qr-overlay {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            place-items: center;
-            background: rgba(255,255,255,.4);
-            color: #795b12;
-            font-size: 10px;
-            font-weight: 800;
-            pointer-events: none;
+        .qr-preview {
+            filter: blur(4px);
+            opacity: .75;
         }
 
         .qr-title {
@@ -761,12 +750,6 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
                 height: 120px;
             }
 
-            #booking-qrcode,
-            #booking-qrcode canvas,
-            #booking-qrcode img {
-                width: 110px !important;
-                height: 110px !important;
-            }
         }
 
         @media (max-width: 700px) {
@@ -808,7 +791,7 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
             }
 
             .confirmation-card {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0,1fr);
                 gap: 25px;
                 padding: 28px 20px;
             }
@@ -824,7 +807,7 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
             }
 
             .booking-details-layout {
-                grid-template-columns: 1fr;
+                grid-template-columns: minmax(0,1fr);
             }
 
             .booking-qr-section {
@@ -882,6 +865,29 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
             }
         }
 
+        .success-description, .detail-row strong { overflow-wrap: anywhere; }
+        .detail-panel, .detail-list, .detail-row { min-width: 0; }
+        .qr-frame:not(.qr-frame-rejected) { padding: 0; display: block; }
+        .status-icon.success { background: transparent; }
+        .status-icon.success img { width: 100%; height: 100%; }
+
+        @media (min-width: 1100px) {
+            .main-wrap { width: min(1240px, 90%); margin: 66px auto 145px; }
+            .confirmation-card { padding: 60px 48px; min-height: 600px; align-items: center; gap: 44px; }
+            .success-panel { padding-right: 40px; min-height: 465px; }
+            .status-icon { width: 155px; height: 155px; }
+            .success-panel h2 { font-size: 24px; }
+            .success-description, .button { font-size: 14px; }
+            .button { min-height: 45px; }
+            .detail-row, .status-note { font-size: 12px; }
+            .site-footer { justify-content: space-around; font-size: 14px; padding: 70px 7% 48px; }
+        }
+
+        @media (max-width: 970px) {
+            .booking-details-layout { grid-template-columns: minmax(0, 1fr); }
+            .booking-qr-section { border: 0; padding: 0 0 14px; }
+        }
+
         @media print {
             @page {
                 size: A4 landscape;
@@ -909,6 +915,7 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
                 break-inside: avoid;
             }
         }
+        
     </style>
 </head>
 
@@ -969,11 +976,11 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
             <!-- LEFT: STATUS -->
             <div class="success-panel">
 
-                <span class="status-pill {{ $pembayaranDitolak ? 'rejected' : ((!$pembayaranBerhasil && !$bayarDiLoket) ? 'pending' : '') }}">
-                    {{ $statusLabel }}
-                </span>
+                @unless ($siap)
+                    <span class="status-pill {{ $warna }}">{{ $statusLabel }}</span>
+                @endunless
 
-                @if ($pembayaranBerhasil)
+                @if ($siap)
 
                     <div class="status-icon success">
                         <img
@@ -982,7 +989,7 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
                         >
                     </div>
 
-                @elseif ($pembayaranDitolak)
+                @elseif ($ditolak || $batal)
 
                     <div class="status-icon rejected">
                         <svg viewBox="0 0 100 100" fill="none">
@@ -1024,110 +1031,57 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
                     {{ $deskripsiStatus }}
                 </p>
 
-                @if (!$bayarDiLoket)
-
+                @if ($menunggu)
                     <div class="proof-card">
-
                         <span class="proof-icon">
-                            <img
-                                src="{{ asset('images/gallery.png') }}"
-                                alt=""
-                            >
+                            <img src="{{ asset('images/gallery.png') }}" alt="">
                         </span>
-
                         <span class="proof-copy">
-
-                            <strong>
-                                {{ $pembayaranDitolak ? 'Bukti pembayaran ditolak' : 'Bukti pembayaran diterima' }}
-                            </strong>
-
+                            <strong>Bukti pembayaran {{ strtoupper($pembayaran->metode) }}</strong>
                             <small>
-                                {{ $pembayaranDitolak
-                                    ? 'Silakan unggah ulang bukti pembayaran'
-                                    : 'Informasi pembayaran pesanan' }}
+                                @if ($pembayaran->tanggal_bayar)
+                                    Diunggah {{ $pembayaran->tanggal_bayar->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H:i') }} WIB
+                                @else
+                                    Menunggu pemeriksaan petugas
+                                @endif
                             </small>
-
                         </span>
-
                     </div>
-
+                @else
+                    <div class="booking-code-box">
+                        <div class="booking-code-content">
+                            <small>Kode Booking</small>
+                            <strong title="Pilih kode, lalu salin">{{ $kode }}</strong>
+                        </div>
+                    </div>
                 @endif
 
-                <!-- BOOKING CODE -->
-                <div class="booking-code-box">
-
-                    <div class="booking-code-content">
-                        <small>Kode Booking</small>
-
-                        <strong id="kode-booking">
-                            {{ $pesanan->kode_booking }}
-                        </strong>
-                    </div>
-
-                    <button
-                        type="button"
-                        class="copy-button"
-                        id="copy-booking"
-                        title="Salin kode booking"
-                        aria-label="Salin kode booking"
-                    >
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <rect
-                                x="8" y="8" width="12" height="12"
-                                rx="2"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                            />
-                            <path
-                                d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v11A1.5 1.5 0 0 0 5.5 18H8"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                            />
-                        </svg>
-                    </button>
-
-                </div>
-
-                <!-- BUTTONS -->
                 <div class="actions">
+                    <a href="{{ $tujuan }}" class="button button-primary">
+                        @if ($siap)
+                            <img src="{{ asset('images/konfirmasi/download.png') }}" alt="">
+                        @elseif ($ditolak)
+                            <svg width="21"
+     height="21"
+     viewBox="0 0 24 24"
+     fill="white"
+     xmlns="http://www.w3.org/2000/svg">
 
-                    @if ($pembayaranDitolak)
+    <path d="M19.35 10.04A7.49 7.49 0 0 0
+             5.5 8A6 6 0 0 0 6 20H19
+             A5 5 0 0 0 19.35 10.04Z"/>
 
-                        <a
-                            href="{{ route('pemesanan.unggah-ulang', $pesanan->kode_booking) }}"
-                            class="button button-primary"
-                        >
-                            <img
-                                src="{{ asset('images/upload.png') }}"
-                                alt=""
-                            >
-                            Unggah Ulang Bukti
-                        </a>
+    <path d="M12 21V11M8 15L12 11L16 15"
+          stroke="#205b3e"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"/>
 
-                    @elseif ($pembayaranBerhasil)
-
-                        <button
-                            type="button"
-                            class="button button-primary"
-                            id="download-ticket"
-                        >
-                            <img
-                                src="{{ asset('images/konfirmasi/download.png') }}"
-                                alt=""
-                            >
-                            Download E-Ticket
-                        </button>
-
-                    @else
-
-                        <a
-                            href="{{ route('pemesanan.sukses', $pesanan->kode_booking) }}"
-                            class="button button-primary"
-                        >
-                            Lihat Status
-                        </a>
-
-                    @endif
+</svg>
+                        @endif
+                        {{ $tombol }}
+                    </a>
 
                     <a href="{{ url('/') }}" class="button button-outline">
 
@@ -1171,8 +1125,26 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
                             <!-- QR BOOKING -->
                             <div class="booking-qr-section">
 
-                                @if ($pembayaranDitolak)
-
+                                @if ($siap)
+                                    <a class="qr-frame" href="{{ route('pemesanan.e-ticket', $kode) }}">
+                                        <img src="data:image/svg+xml;base64,{{ $qr }}" alt="Buka E Ticket {{ $kode }}">
+                                    </a>
+                                    <span class="qr-title">{{ $lewat ? 'Tanggal kunjungan sudah lewat' : 'Pindai saat masuk' }}</span>
+                                @elseif ($menunggu)
+                                    {{-- Ilustrasi tanpa data pesanan --}}
+                                    <div class="qr-frame">
+                                        <svg class="qr-preview" viewBox="0 0 100 100" aria-hidden="true">
+                                            <path fill="none" stroke="#111" stroke-width="6"
+                                                d="M5 5h24v24H5z M71 5h24v24H71z M5 71h24v24H5z
+                                                   M12 17h10 M78 17h10 M12 83h10
+                                                   M39 2v18h13V6h10v25H42v13H20v10H3
+                                                   M2 39h9v23h22V50h19v12h20V48h22V37H59
+                                                   M40 99V70h15v21h13V72h14V58h14v22H78v15h20"/>
+                                        </svg>
+                                    </div>
+                                    <span class="qr-title">Menunggu verifikasi</span>
+                                    <span class="qr-booking-code">{{ $kode }}</span>
+                                @else
                                     <div class="qr-frame qr-frame-rejected">
 
                                         <svg viewBox="0 0 24 24" fill="none">
@@ -1197,34 +1169,8 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
 
                                     </div>
 
-                                    <span class="qr-title">QR Code Booking</span>
-
-                                    <span class="qr-locked-label">
-                                        Belum dapat digunakan
-                                    </span>
-
-                                @else
-
-                                    <div class="qr-frame {{ $pembayaranBerhasil ? '' : 'is-blurred' }}">
-
-                                        <div id="booking-qrcode"></div>
-
-                                        @unless ($pembayaranBerhasil)
-                                            <span class="qr-overlay">
-                                                Menunggu<br>Verifikasi
-                                            </span>
-                                        @endunless
-
-                                    </div>
-
-                                    <span class="qr-title">QR Code Booking</span>
-
-                                    <span class="qr-booking-code">
-                                        {{ $pesanan->kode_booking }}
-                                    </span>
-
+                                    <span class="qr-locked-label">QR Code belum tersedia</span>
                                 @endif
-
                             </div>
 
                             <!-- DETAIL LIST -->
@@ -1354,7 +1300,7 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
                 </section>
 
                 <!-- INFORMATION -->
-                <div class="status-note {{ $pembayaranDitolak ? 'rejected-note' : '' }}">
+                <div class="status-note {{ ($ditolak || $batal) ? 'rejected-note' : '' }}">
 
                     <img
                         src="{{ asset('images/konfirmasi/info-circle.png') }}"
@@ -1435,88 +1381,5 @@ $bayarDiLoket = $metodePembayaran === 'bayar_di_tempat';
         </div>
 
     </footer>
-
-    <!-- QR CODE LIBRARY -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-    <!-- JAVASCRIPT -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-
-            // GENERATE QR CODE
-            const qrContainer = document.getElementById('booking-qrcode');
-
-            if (qrContainer && window.QRCode) {
-
-                new QRCode(qrContainer, {
-                    text: @json($qrPayload),
-                    width: 135,
-                    height: 135,
-                    colorDark: '#000000',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-
-            } else if (qrContainer) {
-
-                qrContainer.textContent = 'QR Code tidak dapat dimuat';
-
-            }
-
-            // COPY BOOKING CODE
-            const copyButton = document.getElementById('copy-booking');
-
-            copyButton?.addEventListener('click', async function () {
-
-                const code = document
-                    .getElementById('kode-booking')
-                    ?.textContent
-                    ?.trim();
-
-                if (!code) return;
-
-                try {
-
-                    if (navigator.clipboard && window.isSecureContext) {
-
-                        await navigator.clipboard.writeText(code);
-
-                    } else {
-
-                        const temporaryInput = document.createElement('textarea');
-
-                        temporaryInput.value = code;
-                        temporaryInput.style.position = 'fixed';
-                        temporaryInput.style.opacity = '0';
-
-                        document.body.appendChild(temporaryInput);
-
-                        temporaryInput.select();
-                        document.execCommand('copy');
-
-                        temporaryInput.remove();
-
-                    }
-
-                    copyButton.title = 'Kode booking berhasil disalin';
-
-                    copyButton.style.background = 'rgba(32,91,62,.15)';
-
-                } catch (error) {
-
-                    window.prompt('Salin kode booking berikut:', code);
-
-                }
-
-            });
-
-            // DOWNLOAD / PRINT E-TICKET
-            document
-                .getElementById('download-ticket')
-                ?.addEventListener('click', function () {
-
-                    window.print();
-
-                });
-
-        });
+</body>
+</html>
