@@ -1,3 +1,17 @@
+@php
+    // Halaman yang belum ada di website diarahkan ke bagian di Beranda, supaya tidak jadi 404.
+    // Begitu route-nya dibuat, link di bawah otomatis pindah ke halaman aslinya.
+    $linkEvent   = Route::has('event') ? route('event') : url('/') . '#event';
+    $linkTiket   = match (true) {
+        Route::has('tiket')            => route('tiket'),
+        Route::has('pemesanan.create') => route('pemesanan.create'),
+        default                        => $linkEvent,
+    };
+
+    $instagram = 'https://www.instagram.com/alaspitu_baturraden';
+    $tiktok    = 'https://www.tiktok.com/@alaspitubaturraden';
+    $lokasi    = 'https://www.google.com/maps/search/?api=1&query=Alas+Pitu+Baturraden';
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -28,6 +42,7 @@ a{text-decoration:none;color:inherit}
 .nav-menu a{font-size:12px;padding:8px 22px;border-radius:999px}
 .nav-menu a.active{background:var(--yellow);font-weight:600}
 .btn-akun{display:flex;align-items:center;gap:10px;background:var(--yellow);padding:12px 24px;border-radius:999px;font-size:12px;font-weight:600}
+.btn-akun .avatar{width:28px;height:28px;border-radius:50%;object-fit:cover}
 
 /* Intro */
 .intro{padding:60px 0 80px}
@@ -89,7 +104,9 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
   .testi-card{padding:26px 23px}
   .person{margin-left:24px}
   .footer-top{grid-template-columns:1fr 1fr}
-  .nav-menu{display:none}
+  .navbar .container{flex-wrap:wrap;gap:16px}
+  .nav-menu{order:3;width:100%;justify-content:space-between;gap:0;padding:8px}
+  .nav-menu a{padding:8px 12px;white-space:nowrap}
   .intro h1{font-size:30px}
 }
 </style>
@@ -102,14 +119,18 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
     <a href="{{ url('/') }}" class="logo"><img src="{{ asset('images/logo.png') }}" alt="Alas Pitu"></a>
     <nav class="nav-menu">
       <a href="{{ url('/') }}">Beranda</a>
-      <a href="{{ url('/tentang') }}" class="active">Tentang Kami</a>
-      <a href="{{ url('/event') }}#jadwal">Jadwal Show</a>
-      <a href="{{ url('/event') }}#tiket">Tiket</a>
+      <a href="{{ route('tentang') }}" class="active">Tentang Kami</a>
+      <a href="{{ $linkEvent }}">Jadwal Show</a>
+      <a href="{{ $linkTiket }}">Tiket</a>
     </nav>
-    <a href="{{ auth()->check() ? url('/dashboard') : url('/login') }}" class="btn-akun">
-      <img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16">
-      {{ auth()->user()->nama ?? 'Akun' }}
-    </a>
+    @auth
+      <a href="{{ route('profile.index') }}" class="btn-akun">
+        <img class="avatar" src="{{ auth()->user()->foto_profil ? route('profile.photo') : asset('images/avatar-user.jpg') }}" alt="">
+        {{ auth()->user()->nama ?? 'Akun' }}
+      </a>
+    @else
+      <a href="{{ route('login') }}" class="btn-akun"><img src="{{ asset('images/icon-user.png') }}" alt="" width="16" height="16"> Akun</a>
+    @endauth
   </div>
 </header>
 
@@ -176,7 +197,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
           <div class="avatar"><img src="{{ asset('images/testimoni-nadia.jpg') }}" alt="Nadia Putri"></div>
           <div>
             <h4>Nadia Putri</h4>
-            <small>Wisatawab</small>
+            <small>Wisatawan</small>
             <div class="stars">★★★★★</div>
           </div>
         </div>
@@ -186,7 +207,7 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
 </section>
 
 <!-- KONTAK -->
-<section class="contact">
+<section class="contact" id="kontak">
   <div class="container">
     <div>
       <h2>Mari Terhubung dan Jelajahi<br><span class="accent">Alas Pitu</span> Bersama</h2>
@@ -208,19 +229,19 @@ footer{background:var(--green);color:#fff;padding:60px 0 24px}
       <p>Ajak keluargamu dan teman-temanmu berkunjung ke Alas Pitu Baturraden hari ini!</p>
       <div class="footer-col">
         <h5>Beranda</h5>
-        <a href="{{ url('/event') }}">Event</a>
-        <a href="#">Contact</a>
+        <a href="{{ $linkEvent }}">Event</a>
+        <a href="#kontak">Kontak</a>
       </div>
       <div class="footer-col">
         <h5>Tentang Kami</h5>
-        <a href="{{ url('/tentang') }}">Tentang Alas Pitu</a>
+        <a href="{{ route('tentang') }}">Tentang Alas Pitu</a>
       </div>
       <div class="footer-col">
         <h5>Follow Us</h5>
         <div class="footer-social">
-          <a href="#"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
-          <a href="#"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
-          <a href="#"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
+          <a href="{{ $instagram }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon-instagram.png') }}" alt="Instagram"></a>
+          <a href="{{ $tiktok }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon-tiktok.png') }}" alt="TikTok"></a>
+          <a href="{{ $lokasi }}" target="_blank" rel="noopener"><img src="{{ asset('images/icon-location.png') }}" alt="Lokasi"></a>
         </div>
       </div>
     </div>
