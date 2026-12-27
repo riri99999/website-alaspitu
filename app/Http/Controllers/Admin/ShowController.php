@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DetailPesanan;
 use App\Models\Event;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ShowController extends Controller
@@ -63,6 +65,19 @@ class ShowController extends Controller
             'jam.required_with'   => 'Isi minimal satu jam tayang.',
             'jam.*.distinct'      => 'Jam tayang tidak boleh sama.',
         ]);
+
+        // Jam yang sudah dipesan pengunjung jangan dihapus, nanti jadwal di pesanannya hilang
+        $jamDipesan = $show->jadwalSesi()
+            ->whereIn('id', DetailPesanan::whereNotNull('jadwal_sesi_id')->select('jadwal_sesi_id'))
+            ->pluck('jam')
+            ->map(fn ($jam) => substr($jam, 0, 5))
+            ->diff($data['jam'] ?? []);
+
+        if ($jamDipesan->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'jam' => 'Jam ' . $jamDipesan->implode(', ') . ' sudah dipesan pengunjung, jadi tidak bisa dihapus.',
+            ]);
+        }
 
         DB::transaction(function () use ($request, $show, $data) {
             $isi = collect($data)->only([
