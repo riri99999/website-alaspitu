@@ -3,17 +3,20 @@
     $lihat = [
         'beranda'      => url('/'),
         'tentang-kami' => route('tentang'),
-        'wahana'       => url('/') . '#event',
-        // Halaman Event belum dibuat, sementara ke bagian Event di Beranda
-        'jadwal-show'  => Route::has('event') ? route('event') : url('/') . '#event',
+        'wahana'       => route('wahana'),
+        'jadwal-show'  => route('event'),
+    ];
+    $kelola = [
+        'wahana'      => route('admin.wahana.index'),
+        'jadwal-show' => route('admin.show.index'),
     ];
 @endphp
 
 <div class="cms-navigation">
     <div class="cms-tabs">
         @foreach (\App\Http\Controllers\Admin\KelolaBerandaController::PAGES as $slug => $label)
-            {{-- Jadwal Show punya halaman kelola sendiri (tambah/edit show) --}}
-            <a href="{{ $slug === 'jadwal-show' ? route('admin.show.index') : route('admin.beranda.page', $slug) }}"
+            {{-- Wahana dan Jadwal Show punya halaman kelola sendiri --}}
+            <a href="{{ $kelola[$slug] ?? route('admin.beranda.page', $slug) }}"
                class="cms-tab {{ $activePage === $slug ? 'active' : '' }}">
                 {{ $label }}
             </a>

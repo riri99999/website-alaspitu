@@ -972,7 +972,7 @@
         <div>
             <h3>Beranda</h3>
             <a href="{{ url('/') }}">Beranda</a>
-            <a href="{{ url('/') }}#event">Event</a>
+            <a href="{{ route('event') }}">Event</a>
             <a href="{{ url('/') }}#kontak">Kontak</a>
         </div>
 

@@ -984,7 +984,7 @@
 
         <div>
             <h3 class="footer-heading">Beranda</h3>
-            <a class="footer-link" href="{{ url('/') }}#event">Event</a>
+            <a class="footer-link" href="{{ route('event') }}">Event</a>
             <a class="footer-link" href="{{ url('/') }}#kontak">Kontak</a>
         </div>
 

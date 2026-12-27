@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HalamanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\Auth\LoginController;
@@ -12,8 +13,15 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\KelolaBerandaController;
 
 
-Route::get('/', function () {
-    return view('home');
+// Halaman company profile (isinya diatur admin di Kelola Website)
+Route::controller(HalamanController::class)->group(function () {
+    Route::get('/', 'beranda')->name('beranda');
+    Route::get('/tentang', 'tentang')->name('tentang');
+    Route::get('/event', 'event')->name('event');
+    Route::get('/event/{id}', 'detailEvent')->whereNumber('id')->name('event.detail');
+    Route::get('/wahana', 'wahana')->name('wahana');
+    Route::get('/wahana/{id}', 'detailWahana')->whereNumber('id')->name('wahana.detail');
+    Route::get('/tiket', 'tiket')->name('tiket');
 });
 
 Route::get('/login', [LoginController::class, 'showLogin'])
@@ -32,10 +40,8 @@ Route::get('/auth/google/callback', [GoogleController::class, 'handleGoogleCallb
     ->name('google.callback');
 
 
-// Dashboard
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware('auth')->name('dashboard');
+// Setelah login, pengunjung ke Beranda (Profil, Riwayat, dan Keluar ada di menu akun)
+Route::get('/dashboard', fn () => redirect()->route('beranda'))->middleware('auth')->name('dashboard');
 
 // ===============================
 // LOGIN ADMIN
@@ -146,10 +152,6 @@ Route::middleware('auth:web')->group(function () {
     Route::delete('/profil-saya/hapus-akun', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
-
-Route::get('/tentang', function () {
-    return view('tentang-kami');
-})->name('tentang');
 
 // Pemesanan tiket (wajib login)
 Route::middleware('auth:web')->controller(PemesananController::class)->group(function () {
