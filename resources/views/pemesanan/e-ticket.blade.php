@@ -926,42 +926,42 @@
 
             @endif
 
-            <details class="share">
+@php
+    $pesanWhatsapp = "🎟️ *E-TICKET ALAS PITU*\n\n"
+        . "Jenis Tiket: " . $namaTiket . "\n"
+        . "Tanggal Kunjungan: " . $tanggalKunjungan . "\n"
+        . "Jumlah: " . $jumlahTiket . " Orang\n"
+        . "Jam Kunjungan: " . $jamOperasional . "\n\n"
+        . "📍 Alas Pitu Baturraden\n"
+        . "Sampai jumpa di Alas Pitu!";
+@endphp
 
-                <summary class="button button-outline">
+<a href="https://wa.me/?text={{ rawurlencode($pesanWhatsapp) }}"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="button button-outline">
 
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.6"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
+    <svg width="21"
+         height="21"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.6"
+         stroke-linecap="round"
+         stroke-linejoin="round">
 
-                        <circle cx="18" cy="5" r="3"/>
+        <circle cx="18" cy="5" r="3"/>
+        <circle cx="6" cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
 
-                        <circle cx="6" cy="12" r="3"/>
+        <path d="M8.6 10.5L15.4 6.5"/>
+        <path d="M8.6 13.5L15.4 17.5"/>
 
-                        <circle cx="18" cy="19" r="3"/>
+    </svg>
 
-                        <path d="M8.6 10.5L15.4 6.5"/>
+    Bagikan
 
-                        <path d="M8.6 13.5L15.4 17.5"/>
-
-                    </svg>
-
-                    Bagikan
-
-                </summary>
-
-                <div class="share-info">
-
-                    Simpan tiket sebagai PDF melalui menu
-                    Cetak pada browser, lalu kirim file
-                    kepada anggota rombonganmu.
-
-                </div>
-
-            </details>
+</a>
 
         </div>
 
