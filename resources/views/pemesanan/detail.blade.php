@@ -1374,7 +1374,7 @@
 
                 <h4>Beranda</h4>
 
-                <a href="{{ url('/') }}#event">
+                <a href="{{ route('event') }}">
                     Event
                 </a>
 

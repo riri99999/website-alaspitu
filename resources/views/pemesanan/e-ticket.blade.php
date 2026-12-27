@@ -993,7 +993,7 @@
                     Beranda
                 </a>
 
-                <a href="{{ url('/') }}#event">
+                <a href="{{ route('event') }}">
                     Event
                 </a>
 
