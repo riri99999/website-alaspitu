@@ -1326,3 +1326,39 @@
 .cms-single-remove:hover {
     background: #bd3030;
 }
+
+/* Judul misi dan tombol hapus testimoni */
+.cms-mission-item input[type="text"] {
+    width: 100%;
+    margin: 10px 0 8px;
+    padding: 12px 14px;
+    border: 1px solid #e0e7e1;
+    border-radius: 8px;
+    background: #f9fbf9;
+    font: inherit;
+    font-size: 14px;
+    color: #34483a;
+    outline: none;
+}
+
+.cms-mission-item input[type="text"]:focus {
+    border-color: #28734d;
+    background: #ffffff;
+}
+
+.cms-hapus-testimoni {
+    margin-top: 14px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #fff1ef;
+    color: #c34c42;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cms-hapus-testimoni:hover {
+    background: #ffe0dc;
+}

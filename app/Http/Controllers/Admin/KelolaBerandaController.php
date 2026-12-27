@@ -17,22 +17,6 @@ class KelolaBerandaController extends Controller
         'jadwal-show' => 'Jadwal Show',
     ];
 
-    private array $sections = [
-        'beranda' => [
-            'hero' => 'Hero',
-            'mengenal-lebih-dekat' => 'Mengenal Lebih Dekat',
-            'visi-misi' => 'Visi dan Misi',
-            'wahana-unggulan' => 'Wahana Unggulan',
-            'kontak-peta' => 'Kontak & Peta',
-        ],
-        'tentang-kami' => [
-            'mengenal-lebih-dekat' => 'Mengenal Lebih Dekat',
-            'visi-misi' => 'Visi dan Misi',
-            'cerita-mereka' => 'Cerita Mereka',
-            'kontak-peta' => 'Kontak & Peta',
-        ],
-    ];
-
     public function index()
     {
         return redirect()->route('admin.beranda.page', 'beranda');
@@ -40,7 +24,7 @@ class KelolaBerandaController extends Controller
 
     private function getSections($page)
     {
-        $sections = $this->sections[$page] ?? [];
+        $sections = BerandaKonten::BAGIAN[$page] ?? [];
 
         $customSections = BerandaKonten::where('page_slug', $page)
         ->where('is_custom', true)
@@ -72,6 +56,11 @@ class KelolaBerandaController extends Controller
     {
         abort_unless(array_key_exists($page, self::PAGES), 404);
 
+        // Wahana dan Jadwal Show punya halaman kelola sendiri
+        if ($page === 'wahana' || $page === 'jadwal-show') {
+            return redirect()->route($page === 'wahana' ? 'admin.wahana.index' : 'admin.show.index');
+        }
+
         $sections = $this->getSections($page);
         $selectedSection = array_key_first($sections);
 
@@ -91,7 +80,7 @@ class KelolaBerandaController extends Controller
 
     private function renderPage($page, $selectedSection)
     {
-        $defaultSections = $this->sections[$page] ?? [];
+        $defaultSections = BerandaKonten::BAGIAN[$page] ?? [];
 
         foreach ($defaultSections as $key => $label) {
         BerandaKonten::firstOrCreate(
@@ -170,7 +159,7 @@ class KelolaBerandaController extends Controller
             ->max('sort_order') ?? -1;
 
         // Bagian bawaan (misal Hero) yang pernah dihapus: munculkan lagi beserta isinya
-        if (isset($this->sections[$page][$slug])) {
+        if (isset(BerandaKonten::BAGIAN[$page][$slug])) {
             BerandaKonten::where('page_slug', $page)->where('section', $slug)->update([
                 'is_deleted' => false,
                 'is_visible' => true,
@@ -254,8 +243,7 @@ public function saveDraft(Request $request, $page, $section)
     // Ambil data draft sebelumnya.
     // Jika belum ada draft, gunakan konten yang sudah diterbitkan.
     $content = array_merge(
-        $konten->published_content ?? [],
-        $konten->draft_content ?? [],
+        $konten->isiDraf(),
         $validated['content'] ?? []
     );
 
@@ -367,9 +355,7 @@ public function saveDraft(Request $request, $page, $section)
             ->where('page_slug', $page)
             ->firstOrFail();
 
-        $content = $konten->draft_content
-            ?? $konten->published_content
-            ?? [];
+        $content = $konten->isiDraf();
 
         $galleryImages = $content['gallery_images'] ?? [];
 

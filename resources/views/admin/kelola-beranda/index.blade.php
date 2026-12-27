@@ -11,9 +11,7 @@
     $selectedKonten = $selectedSection ? $kontens->get($selectedSection) : null;
     $selectedLabel = $selectedSection ? ($sections[$selectedSection] ?? 'Bagian Halaman') : null;
 
-    $editorContent = $selectedKonten?->draft_content
-        ?? $selectedKonten?->published_content
-        ?? [];
+    $editorContent = $selectedKonten?->isiDraf() ?? [];
 @endphp
 
 <div class="cms-container">
@@ -139,6 +137,7 @@
                                            name="content[title]"
                                            value="{{ old('content.title', $editorContent['title'] ?? '') }}"
                                            placeholder="Masukkan judul utama">
+                                    <small>Beri tanda *bintang* di kata yang ingin berwarna kuning.</small>
                                 </div>
 
                                 <div class="cms-field">
@@ -180,7 +179,7 @@
 
                                         <div class="cms-single-preview-image">
                                             <img
-                                                src="{{ !empty($editorContent['hero_image']) ? Storage::url($editorContent['hero_image']) : '' }}"
+                                                src="{{ !empty($editorContent['hero_image']) ? \App\Support\Foto::url($editorContent['hero_image']) : '' }}"
                                                 alt="Preview gambar utama"
                                             >
 
@@ -213,6 +212,7 @@
                                     <label>Judul</label>
                                     <input type="text" name="content[title]"
                                            value="{{ old('content.title', $editorContent['title'] ?? '') }}">
+                                    <small>Beri tanda *bintang* di kata yang ingin berwarna kuning.</small>
                                 </div>
 
                                 <div class="cms-field">
@@ -252,7 +252,7 @@
 
                                         <div class="cms-single-preview-image">
                                             <img
-                                                src="{{ !empty($editorContent['image']) ? Storage::url($editorContent['image']) : '' }}"
+                                                src="{{ !empty($editorContent['image']) ? \App\Support\Foto::url($editorContent['image']) : '' }}"
                                                 alt="Preview gambar utama"
                                             >
 
@@ -330,10 +330,15 @@
                                             </button>
                                         </div>
 
+                                        @php $misi = is_array($mission) ? $mission : ['text' => $mission]; @endphp
+                                        <input type="text"
+                                               name="content[missions][{{ $index }}][title]"
+                                               value="{{ old("content.missions.$index.title", $misi['title'] ?? '') }}"
+                                               placeholder="Judul misi">
                                         <textarea
-                                            name="content[missions][{{ $index }}]"
+                                            name="content[missions][{{ $index }}][text]"
                                             rows="3"
-                                            placeholder="Masukkan isi misi">{{ old("content.missions.$index", $mission) }}</textarea>
+                                            placeholder="Masukkan isi misi">{{ old("content.missions.$index.text", $misi['text'] ?? '') }}</textarea>
                                     </div>
                                 @endforeach
 
@@ -352,12 +357,14 @@
                                     <label>Judul</label>
                                     <input type="text" name="content[title]"
                                            value="{{ old('content.title', $editorContent['title'] ?? '') }}">
+                                    <small>Beri tanda *bintang* di kata yang ingin berwarna kuning.</small>
                                 </div>
 
                                 <div class="cms-field">
                                     <label>Deskripsi</label>
                                     <textarea name="content[description]" rows="4">{{ old('content.description', $editorContent['description'] ?? '') }}</textarea>
                                 </div>
+                                <p>Kartu wahananya diatur di tab <a href="{{ route('admin.wahana.index') }}"><strong>Wahana</strong></a>.</p>
                             </div>
 
 
@@ -378,11 +385,13 @@
                                 <div class="cms-field">
                                     <label>Daftar Testimoni</label>
 
+                                    {{-- Supaya daftar tetap terkirim walau semua testimoni dihapus --}}
+                                    <input type="hidden" name="content[testimonis]" value="">
                                     <div id="testimoni-list">
                                         @php
                                             $testimonis = old('content.testimonis', $editorContent['testimonis'] ?? [
                                                 ['name' => '', 'role' => '', 'message' => '', 'rating' => 5, 'photo' => '']
-                                            ]);
+                                            ]) ?: [];
                                         @endphp
 
                                         @foreach ($testimonis as $index => $testimoni)
@@ -418,9 +427,13 @@
                                                 </div>
 
                                                 <label>Link Foto Profil</label>
-                                                <input type="url" name="content[testimonis][{{ $index }}][photo]"
+                                                <input type="text" name="content[testimonis][{{ $index }}][photo]"
                                                        value="{{ $testimoni['photo'] ?? '' }}"
                                                        placeholder="https://...">
+
+                                                <button type="button" class="cms-hapus-testimoni" onclick="this.parentElement.remove()">
+                                                    Hapus Testimoni
+                                                </button>
                                             </div>
                                         @endforeach
                                     </div>
@@ -435,6 +448,13 @@
 
                             <div class="cms-form-section">
                                 <div class="cms-field">
+                                    <label>Judul</label>
+                                    <input type="text" name="content[title]"
+                                           value="{{ old('content.title', $editorContent['title'] ?? '') }}">
+                                    <small>Beri tanda *bintang* di kata yang ingin berwarna kuning.</small>
+                                </div>
+
+                                <div class="cms-field">
                                     <label>Alamat</label>
                                     <textarea name="content[address]" rows="3">{{ old('content.address', $editorContent['address'] ?? '') }}</textarea>
                                 </div>
@@ -443,6 +463,12 @@
                                     <label>Instagram</label>
                                     <input type="text" name="content[instagram]"
                                            value="{{ old('content.instagram', $editorContent['instagram'] ?? '') }}">
+                                </div>
+
+                                <div class="cms-field">
+                                    <label>TikTok</label>
+                                    <input type="text" name="content[tiktok]"
+                                           value="{{ old('content.tiktok', $editorContent['tiktok'] ?? '') }}">
                                 </div>
 
                                 <div class="cms-field">
@@ -501,7 +527,7 @@
 
                                             <div class="cms-single-preview-image">
                                                 <img
-                                                    src="{{ !empty($editorContent['image']) ? Storage::url($editorContent['image']) : '' }}"
+                                                    src="{{ !empty($editorContent['image']) ? \App\Support\Foto::url($editorContent['image']) : '' }}"
                                                     alt="Preview gambar banner"
                                                 >
 
@@ -575,7 +601,7 @@
 
                                         <div class="cms-single-preview-image">
                                             <img
-                                                src="{{ !empty($editorContent['image']) ? Storage::url($editorContent['image']) : '' }}"
+                                                src="{{ !empty($editorContent['image']) ? \App\Support\Foto::url($editorContent['image']) : '' }}"
                                                 alt="Preview gambar"
                                             >
 
@@ -620,7 +646,7 @@
                                                     @foreach ($editorContent['gallery_images'] as $galleryImage)
                                                                                                             <div class="gallery-preview-item">
                                                             <img
-                                                                src="{{ Storage::url($galleryImage) }}"
+                                                                src="{{ \App\Support\Foto::url($galleryImage) }}"
                                                                 alt="Foto galeri tersimpan"
                                                             >
 
@@ -737,7 +763,7 @@
 
                                         <div class="cms-single-preview-image">
                                             <img
-                                                src="{{ !empty($editorContent['image']) ? Storage::url($editorContent['image']) : '' }}"
+                                                src="{{ !empty($editorContent['image']) ? \App\Support\Foto::url($editorContent['image']) : '' }}"
                                                 alt="Preview foto wahana"
                                             >
 
@@ -843,7 +869,7 @@
 
                                         <div class="cms-single-preview-image">
                                             <img
-                                                src="{{ !empty($editorContent['image']) ? Storage::url($editorContent['image']) : '' }}"
+                                                src="{{ !empty($editorContent['image']) ? \App\Support\Foto::url($editorContent['image']) : '' }}"
                                                 alt="Preview gambar"
                                             >
 
@@ -1076,12 +1102,17 @@ function setupSingleImageUpload(inputId, previewId) {
     const filename = preview.querySelector('.cms-image-filename');
     const removeButton = preview.querySelector('.cms-single-remove');
 
+    const hapusFoto = document.createElement('input');
+    hapusFoto.type = 'hidden';
+    hapusFoto.name = input.name === 'hero_image' ? 'content[hero_image]' : 'content[image]';
+
     function showPreview(file) {
         if (!file || !file.type.startsWith('image/')) return;
 
         image.src = URL.createObjectURL(file);
         filename.textContent = file.name;
         preview.hidden = false;
+        hapusFoto.remove();
     }
 
     input.addEventListener('change', function () {
@@ -1122,9 +1153,12 @@ function setupSingleImageUpload(inputId, previewId) {
     if (removeButton) {
     removeButton.addEventListener('click', function () {
         input.value = '';
-        image.src = '';
+        image.removeAttribute('src');
         filename.textContent = '';
         preview.hidden = true;
+
+        // Kosongkan juga foto yang sudah tersimpan
+        if (!hapusFoto.isConnected) preview.after(hapusFoto);
     });
 }
 }
@@ -1172,8 +1206,9 @@ if (missionList && addMissionButton) {
                 </button>
             </div>
 
+            <input type="text" name="content[missions][${index}][title]" placeholder="Judul misi">
             <textarea
-                name="content[missions][${index}]"
+                name="content[missions][${index}][text]"
                 rows="3"
                 placeholder="Masukkan isi misi"></textarea>
         `;
@@ -1207,7 +1242,8 @@ function tambahTestimoni() {
     const list = document.getElementById('testimoni-list');
     if (!list) return;
 
-    const index = list.querySelectorAll(':scope > .cms-field').length;
+    const nomor = list.querySelectorAll(':scope > .cms-field').length + 1;
+    const index = Date.now(); // tidak bentrok dengan testimoni yang sudah ada
 
     const item = document.createElement('div');
     item.className = 'cms-field';
@@ -1215,7 +1251,7 @@ function tambahTestimoni() {
         'border:1px solid #ddd;padding:16px;border-radius:10px;margin-bottom:16px;';
 
     item.innerHTML = `
-        <h4>Testimoni ${index + 1}</h4>
+        <h4>Testimoni ${nomor}</h4>
 
         <label>Nama Pengunjung</label>
         <input type="text" name="content[testimonis][${index}][name]">
@@ -1240,10 +1276,10 @@ function tambahTestimoni() {
         </div>
 
         <label>Link Foto Profil</label>
-        <input type="url" name="content[testimonis][${index}][photo]"
+        <input type="text" name="content[testimonis][${index}][photo]"
                placeholder="https://...">
 
-        <button type="button"
+        <button type="button" class="cms-hapus-testimoni"
                 onclick="this.parentElement.remove()">
             Hapus Testimoni
         </button>
