@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('judul', 'Admin') · Alas Pitu</title>
+    <title>@yield('judul_tab', View::yieldContent('judul', 'Admin')) · Alas Pitu</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
         ['label' => 'Konfirmasi Pesanan', 'ikon' => 'konfirmasi', 'route' => 'admin.pesanan.index', 'aktif' => 'admin.pesanan.*'],
         ['label' => 'Riwayat Pesanan',    'ikon' => 'riwayat',    'route' => 'admin.riwayat.index', 'aktif' => 'admin.riwayat.*'],
         ['label' => 'Laporan Penjualan',  'ikon' => 'laporan',    'route' => 'admin.laporan.index', 'aktif' => 'admin.laporan.*'],
-        ['label' => 'Kelola Website', 'ikon' => 'website', 'route' => 'admin.show.index', 'aktif' => 'admin.show.*'],
+        ['label' => 'Kelola Website',     'ikon' => 'website',    'route' => 'admin.beranda.index', 'aktif' => ['admin.beranda.*', 'admin.show.*']],
     ];
 @endphp
 

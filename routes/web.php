@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\KelolaBerandaController;
 
 
 Route::get('/', function () {
@@ -48,9 +50,10 @@ Route::post('/admin/logout', [AdminLoginController::class, 'logout'])
     ->name('admin.logout');
 
 // Dashboard Admin
-Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard');
-})->middleware('auth:admin')->name('admin.dashboard');
+Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])
+    ->middleware('auth:admin')
+    ->name('admin.dashboard');
+
 
 // Register Customer
 Route::get('/register', [RegisterController::class, 'showRegister'])
@@ -81,6 +84,49 @@ Route::post('/reset-password', [
     ForgotPasswordController::class,
     'resetPassword'
 ])->name('password.update');
+
+// Kelola Website
+Route::prefix('admin/kelola-beranda')
+    ->middleware('auth:admin')
+    ->name('admin.beranda.')
+    ->controller(KelolaBerandaController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+
+        // Halaman CMS
+        Route::get('/halaman/{page}', 'page')
+            ->name('page');
+
+        Route::post('/halaman/{page}/bagian', 'storeSection')
+            ->name('section.store');
+
+        // Simpan urutan bagian
+        Route::post('/halaman/{page}/urutan', 'reorder')
+            ->name('section.reorder');
+
+        // Edit bagian halaman
+        Route::get('/halaman/{page}/{section}', 'edit')
+            ->name('edit');
+
+        // Simpan draft
+        Route::post('/halaman/{page}/{section}/draft', 'saveDraft')
+            ->name('draft');
+
+        // Publikasikan konten
+        Route::post('/halaman/{page}/{section}/publish', 'publish')
+            ->name('publish');
+
+            // Hapus foto galeri
+        Route::delete('/halaman/{page}/{section}/gallery/{image}', 'deleteGalleryImage')
+            ->name('gallery.delete');
+            
+        // Tampilkan / sembunyikan bagian
+        Route::post('/halaman/{page}/{section}/visibility', 'toggleVisibility')
+            ->name('visibility');
+
+        Route::delete('/halaman/{page}/{section}/hapus', 'deleteSection')
+            ->name('section.delete');
+    });
 
 // Profil Saya
 Route::middleware('auth:web')->group(function () {
