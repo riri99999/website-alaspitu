@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TiketRequest;
-use App\Models\Event;
 use App\Models\Tiket;
+use App\Support\RingkasanPenjualan;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +41,7 @@ class TiketController extends Controller
     {
         Tiket::create($this->ambilData($request) + [
             'admin_id' => Auth::guard('admin')->id(),
+            'kategori' => Tiket::KATEGORI_BAWAAN,
         ]);
 
         return redirect()
@@ -117,13 +118,11 @@ class TiketController extends Controller
         return [
             'tikets'    => Tiket::latest()->paginate(self::PER_HALAMAN)->withQueryString(),
             'statistik' => [
-                'total_tiket' => Tiket::count(),
-                'tiket_aktif' => Tiket::aktif()->count(),
-                'total_kuota' => (int) Tiket::sum('kuota'),
+                'tiket_terjual' => RingkasanPenjualan::tiketTerjual(),
+                'tiket_aktif'   => Tiket::aktif()->count(),
+                'pendapatan'    => RingkasanPenjualan::pendapatan(),
             ],
-            'kategoriList' => Tiket::KATEGORI,
-            'events'       => Event::orderBy('nama_event')->pluck('nama_event', 'id'),
-            'tiketEdit'    => $tiketEdit,
+            'tiketEdit' => $tiketEdit,
         ];
     }
 
@@ -136,10 +135,7 @@ class TiketController extends Controller
 
         return [
             'nama_tiket' => $valid['nama_tiket'],
-            'kategori'   => $valid['kategori'],
-            'event_id'   => $valid['event_id'] ?? null,
             'harga'      => (int) $valid['harga'],
-            'kuota'      => (int) $valid['kuota'],
             'deskripsi'  => $valid['deskripsi'] ?? null,
             'status'     => $request->boolean('status') ? Tiket::STATUS_AKTIF : Tiket::STATUS_NONAKTIF,
         ];

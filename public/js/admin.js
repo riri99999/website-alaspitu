@@ -56,6 +56,43 @@ document.addEventListener('DOMContentLoaded', () => {
         format();
     });
 
+    /* ---------- Profil: kirim form foto begitu file dipilih ---------- */
+    document.querySelectorAll('[data-kirim-otomatis]').forEach((input) => {
+        input.addEventListener('change', () => {
+            if (input.files.length) input.form.submit();
+        });
+    });
+
+    /* ---------- Profil: tombol mata untuk melihat kata sandi ---------- */
+    document.querySelectorAll('[data-lihat-sandi]').forEach((tombol) => {
+        const input = tombol.parentElement.querySelector('input');
+        tombol.addEventListener('click', () => {
+            const lihat = input.type === 'password';
+            input.type = lihat ? 'text' : 'password';
+            tombol.classList.toggle('is-lihat', lihat);
+            tombol.setAttribute('aria-label', lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+        });
+    });
+
+    /* ---------- Profil: centang syarat kata sandi baru saat diketik ---------- */
+    document.querySelectorAll('[data-cek-sandi]').forEach((input) => {
+        const daftar = document.querySelector(input.dataset.cekSandi);
+        if (!daftar) return;
+        const syarat = {
+            panjang: (v) => v.length >= 8,
+            huruf: (v) => /[a-z]/.test(v) && /[A-Z]/.test(v),
+            angka: (v) => /[0-9]|[^a-zA-Z0-9]/.test(v),
+        };
+        const cek = () => {
+            Object.entries(syarat).forEach(([nama, uji]) => {
+                const item = daftar.querySelector(`[data-syarat="${nama}"]`);
+                if (item) item.classList.toggle('is-ok', uji(input.value));
+            });
+        };
+        input.addEventListener('input', cek);
+        cek();
+    });
+
     /* ---------- Modal hapus: isi action form dan nama tiket ---------- */
     document.querySelectorAll('[data-hapus-url]').forEach((tombol) => {
         tombol.addEventListener('click', () => {

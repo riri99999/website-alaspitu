@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('judul', 'Admin') · Alas Pitu</title>
+    <title>@yield('judul_tab', View::yieldContent('judul', 'Admin')) · Alas Pitu</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +21,9 @@
         ['label' => 'Dashboard',          'ikon' => 'dashboard',  'route' => 'admin.dashboard',     'aktif' => 'admin.dashboard'],
         ['label' => 'Kelola Tiket',       'ikon' => 'tiket',      'route' => 'admin.tiket.index',   'aktif' => 'admin.tiket.*'],
         ['label' => 'Konfirmasi Pesanan', 'ikon' => 'konfirmasi', 'route' => 'admin.pesanan.index', 'aktif' => 'admin.pesanan.*'],
+        ['label' => 'Riwayat Pesanan',    'ikon' => 'riwayat',    'route' => 'admin.riwayat.index', 'aktif' => 'admin.riwayat.*'],
         ['label' => 'Laporan Penjualan',  'ikon' => 'laporan',    'route' => 'admin.laporan.index', 'aktif' => 'admin.laporan.*'],
-        ['label' => 'Kelola Website', 'ikon' => 'edit', 'route' => 'admin.show.index', 'aktif' => 'admin.show.*'],
+        ['label' => 'Kelola Website',     'ikon' => 'website',    'route' => 'admin.beranda.index', 'aktif' => ['admin.beranda.*', 'admin.show.*']],
     ];
 @endphp
 
@@ -65,17 +66,16 @@
                     <p class="topbar__sub">@yield('subjudul')</p>
                 </div>
                 <div class="topbar__kanan">
-                    <span class="lonceng" title="Notifikasi">
-                        <x-admin.icon name="lonceng" :size="26" />
-                    </span>
-                    <div class="profil">
-                        @if (file_exists(public_path('images/avatar-admin.png')))
+                    <a class="profil" href="{{ Route::has('admin.profil.edit') ? route('admin.profil.edit') : '#' }}" title="Profil Admin">
+                        @if ($admin?->foto && Route::has('admin.profil.foto'))
+                            <img class="profil__foto" src="{{ route('admin.profil.foto') }}?v={{ $admin->updated_at?->timestamp }}" alt="">
+                        @elseif (file_exists(public_path('images/avatar-admin.png')))
                             <img class="profil__foto" src="{{ asset('images/avatar-admin.png') }}" alt="">
                         @else
                             <span class="profil__inisial">{{ strtoupper(mb_substr($namaAdmin, 0, 1)) }}</span>
                         @endif
                         <span>{{ $namaAdmin }}</span>
-                    </div>
+                    </a>
                 </div>
             </header>
 
@@ -91,7 +91,7 @@
             <span class="popup__ikon">
                 <x-admin.icon :name="session('error') ? 'gagal' : 'sukses'" :size="60" />
             </span>
-            <p class="popup__judul">{{ session('error') ? 'GAGAL' : 'SUCCESS' }}</p>
+            <p class="popup__judul">{{ session('error') ? 'GAGAL' : session('judul_popup', 'SUCCESS') }}</p>
             <p class="popup__pesan">{{ session('error') ?? session('success') }}</p>
         </div>
     </div>

@@ -49,6 +49,21 @@
         </svg>
         @break
 
+    @case('riwayat')
+        <svg {{ $atribut }}>
+            <circle fill="currentColor" cx="12" cy="12" r="10"/>
+            <path d="M12 6.8V12l3.6 2.2" fill="none" stroke="#205c3b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        @break
+
+    @case('website')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <path d="M11 2.5H9c-5 0-7 2-7 7v5c0 5 2 7 7 7h6c5 0 7-2 7-7v-2"/>
+            <path d="m16 3.6-7.4 7.4c-.3.3-.6.9-.6 1.3l-.4 2.6c-.2 1 .5 1.6 1.4 1.5l2.6-.4c.4-.1 1-.4 1.3-.7L20.4 8c1.2-1.2 1.8-2.7 0-4.5s-3.2-1.2-4.4.1z"/>
+            <path d="M15 4.6c.6 2.2 2.3 3.9 4.4 4.4"/>
+        </svg>
+        @break
+
     @case('keluar')
         <svg {{ $atribut }}>
             <path fill="currentColor" d="M9 2.5h5.5a3 3 0 0 1 3 3V9h-6.2a3 3 0 0 0 0 6h6.2v3.5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z"/>
@@ -60,6 +75,29 @@
         <svg {{ $atribut }} {!! $garis !!}>
             <path d="M12 3.5a5.5 5.5 0 0 0-5.5 5.5v2.6c0 .6-.3 1.5-.6 2L5 15.3c-.7 1.1-.2 2.4 1 2.8 4 1.3 8.1 1.3 12 0 1.1-.4 1.6-1.7 1-2.8l-.9-1.7c-.3-.5-.6-1.4-.6-2V9A5.5 5.5 0 0 0 12 3.5z"/>
             <path d="M14.5 18.8a2.6 2.6 0 0 1-5 0"/>
+        </svg>
+        @break
+
+    @case('uang')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <circle cx="9.5" cy="9" r="6.5"/>
+            <path d="M11.3 7.2a2 2 0 0 0-1.8-.9c-1 0-1.8.5-1.8 1.3 0 2 3.7.8 3.7 2.8 0 .8-.8 1.4-1.9 1.4a2.2 2.2 0 0 1-2-1M9.5 5.2v7.6"/>
+            <path d="M17.4 10.6a5.2 5.2 0 1 1-6.6 7.5"/>
+        </svg>
+        @break
+
+    @case('stopwatch')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <circle cx="12" cy="13.5" r="7.5"/>
+            <path d="M12 9.5v4M9.5 2.8h5"/>
+        </svg>
+        @break
+
+    @case('papan-centang')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <path d="M8.5 4H7a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3h-1.5"/>
+            <rect x="8.5" y="2.5" width="7" height="3.5" rx="1.4"/>
+            <path d="m8.8 13.2 2.2 2.2 4.4-4.6"/>
         </svg>
         @break
 
@@ -120,6 +158,35 @@
             <rect x="3" y="4" width="18" height="16" rx="3"/>
             <circle cx="9" cy="9.5" r="1.8"/>
             <path d="m3.5 17 5-4.5 3.5 3 3-2.5 5.5 4.5"/>
+        </svg>
+        @break
+
+    @case('kamera')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.4-2h4.8l1.4 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/>
+            <circle cx="12" cy="12.5" r="3.2"/>
+        </svg>
+        @break
+
+    @case('mata')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+        </svg>
+        @break
+
+    @case('mata-tutup')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M4 20 20 4"/>
+        </svg>
+        @break
+
+    @case('cek-lingkaran')
+        <svg {{ $atribut }} {!! $garis !!}>
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8.3 12.2 2.5 2.5 4.9-5"/>
         </svg>
         @break
 

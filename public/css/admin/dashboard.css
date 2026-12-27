@@ -1,0 +1,206 @@
+/* ========================================
+   ADMIN DASHBOARD - ALAS PITU
+   Kartu statistik, .status, dan .lencana ada di css/admin.css
+======================================== */
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* ========================================
+   PANEL UMUM
+======================================== */
+
+.dashboard-panel {
+    min-width: 0;
+    padding: 27px 30px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: var(--bayangan);
+}
+
+.panel-header { margin-bottom: 20px; }
+
+.panel-header h2 {
+    margin: 0;
+    color: var(--hijau);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+}
+
+.panel-header p {
+    margin: 5px 0 0;
+    color: var(--teks-abu);
+    font-size: 13px;
+}
+
+/* ========================================
+   LAPORAN PENJUALAN
+======================================== */
+
+.sales-chart {
+    position: relative;
+    height: 240px;
+}
+
+/* ========================================
+   PESANAN DAN TIKET
+======================================== */
+
+.dashboard-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 711fr) minmax(0, 295fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* ========================================
+   TABEL PESANAN
+======================================== */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.admin-table th {
+    padding: 10px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    background: #f2f2f2;
+}
+
+.admin-table td {
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--garis);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+
+.admin-table .status { font-size: 13px; }
+
+.order-action {
+    display: inline-flex;
+    align-items: center;
+    height: 23px;
+    padding: 0 10px;
+    border-radius: 25px;
+    background: var(--hijau);
+    color: #ffffff;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.order-action:hover { background: #1a4b30; }
+
+/* ========================================
+   KELOLA TIKET
+======================================== */
+
+.ticket-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 27px 24px;
+}
+
+.ticket-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--garis);
+}
+
+.ticket-item:first-child { padding-top: 0; }
+
+/* GAMBAR TIKET */
+
+.ticket-image {
+    display: flex;
+    flex: 0 0 97px;
+    align-items: center;
+    justify-content: center;
+    height: 69px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--hijau-muda);
+    color: var(--hijau);
+}
+
+.ticket-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* INFORMASI TIKET */
+
+.ticket-info { min-width: 0; }
+
+.ticket-info h3 {
+    margin: 0 0 3px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.ticket-info p {
+    margin: 0 0 6px;
+    color: var(--hijau);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.ticket-all {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    height: 39px;
+    margin-top: auto;
+    padding: 0 20px;
+    border: 1px solid var(--hijau);
+    border-radius: 25px;
+    color: var(--hijau);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ticket-all:hover { background: var(--hijau-muda); }
+
+.ticket-list + .ticket-all { margin-top: 20px; }
+
+/* ========================================
+   DATA KOSONG
+======================================== */
+
+.dashboard-panel .empty-data {
+    padding: 25px 12px;
+    text-align: center;
+    color: var(--teks-abu);
+    font-size: 13px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 1200px) {
+    .dashboard-bottom { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+    .dashboard-panel { padding: 20px 16px; }
+}

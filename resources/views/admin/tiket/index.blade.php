@@ -16,9 +16,10 @@
 @section('konten')
     {{-- ================= Kartu statistik ================= --}}
     <section class="statistik" aria-label="Ringkasan tiket">
-        <x-admin.stat-card label="Total Jenis Tiket" :angka="$statistik['total_tiket']" />
+        <x-admin.stat-card label="Total Tiket Terjual" :angka="$statistik['tiket_terjual']" />
         <x-admin.stat-card label="Tiket Aktif" :angka="$statistik['tiket_aktif']" />
-        <x-admin.stat-card label="Total Kuota" :angka="$statistik['total_kuota']" />
+        <x-admin.stat-card label="Total Pendapatan" ikon="uang" class="stat-card--rupiah"
+                           :angka="'Rp ' . number_format($statistik['pendapatan'], 0, ',', '.')" />
     </section>
 
     <div class="tiket-grid">
@@ -48,43 +49,11 @@
                     </div>
 
                     <div class="field">
-                        <label class="field__label" for="kategori">Kategori <span class="field__wajib">*</span></label>
-                        <select id="kategori" name="kategori"
-                                class="field__input @error('kategori') is-error @enderror" required>
-                            <option value="" disabled @selected(! $nilai('kategori'))>Pilih Kategori</option>
-                            @foreach ($kategoriList as $kategori)
-                                <option value="{{ $kategori }}" @selected($nilai('kategori') === $kategori)>{{ $kategori }}</option>
-                            @endforeach
-                        </select>
-                        @error('kategori') <p class="field__error">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="field">
-                        <label class="field__label" for="event_id">Event (khusus tiket show)</label>
-                        <select id="event_id" name="event_id"
-                                class="field__input @error('event_id') is-error @enderror">
-                            <option value="">Bukan tiket show</option>
-                            @foreach ($events as $id => $namaEvent)
-                                <option value="{{ $id }}" @selected((string) $nilai('event_id') === (string) $id)>{{ $namaEvent }}</option>
-                            @endforeach
-                        </select>
-                        @error('event_id') <p class="field__error">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="field">
                         <label class="field__label" for="harga">Harga Tiket <span class="field__wajib">*</span></label>
                         <input id="harga" name="harga" type="text" inputmode="numeric" data-format-rupiah
                                class="field__input @error('harga') is-error @enderror"
                                placeholder="Masukan Harga" value="{{ $nilai('harga') }}" required>
                         @error('harga') <p class="field__error">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div class="field">
-                        <label class="field__label" for="kuota">Kuota <span class="field__wajib">*</span></label>
-                        <input id="kuota" name="kuota" type="number" min="0" inputmode="numeric"
-                               class="field__input @error('kuota') is-error @enderror"
-                               placeholder="Masukan Kuota" value="{{ $nilai('kuota') }}" required>
-                        @error('kuota') <p class="field__error">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="field">
@@ -95,7 +64,7 @@
                         @error('deskripsi') <p class="field__error">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="field">
+                    <div class="field field--status">
                         <span class="field__label" id="label-status">Status</span>
                         <label class="toggle">
                             <input type="checkbox" name="status" value="1" aria-labelledby="label-status"
@@ -130,9 +99,7 @@
                     <tr>
                         <th>No</th>
                         <th>Nama Tiket</th>
-                        <th>Kategori</th>
                         <th>Harga</th>
-                        <th>Kuota</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -149,9 +116,7 @@
                                     <span class="tiket-nama__teks">{{ $tiket->nama_tiket }}</span>
                                 </div>
                             </td>
-                            <td>{{ $tiket->kategori }}</td>
                             <td>{{ $tiket->harga_rupiah }}</td>
-                            <td>{{ $tiket->kuota }}</td>
                             <td>
                                 @if ($tiket->isAktif())
                                     <span class="lencana">Aktif</span>
@@ -177,7 +142,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="tabel-kosong">Belum ada tiket. Tambahkan lewat form di sebelah kiri.</td>
+                            <td colspan="5" class="tabel-kosong">Belum ada tiket. Tambahkan lewat form di sebelah kiri.</td>
                         </tr>
                     @endforelse
                 </tbody>
