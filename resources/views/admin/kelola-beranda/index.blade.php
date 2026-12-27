@@ -1,11 +1,10 @@
 
 @extends('layouts.admin')
 
-@section('title', 'Kelola Website')
-@section('page-heading', 'Kelola Website')
-@section('page-subheading', 'Ubah dan atur konten halaman website Alas Pitu')
+@section('judul', 'Kelola Website')
+@section('subjudul', 'Ubah isi halaman company profile Alas Pitu')
 
-@section('content')
+@section('konten')
 
 @php
     $selectedSection = $selectedSection ?? array_key_first($sections ?? []);
@@ -23,7 +22,8 @@
     <div class="cms-navigation">
         <div class="cms-tabs">
             @foreach ($pages as $slug => $label)
-                <a href="{{ route('admin.beranda.page', $slug) }}"
+                {{-- Jadwal Show punya halaman kelola sendiri (tambah/edit show) --}}
+                <a href="{{ $slug === 'jadwal-show' && Route::has('admin.show.index') ? route('admin.show.index') : route('admin.beranda.page', $slug) }}"
                    class="cms-tab {{ $activePage === $slug ? 'active' : '' }}">
                     {{ $label }}
                 </a>
@@ -143,14 +143,7 @@
                     <i class="fa-regular fa-pen-to-square"></i>
                 </div>
 
-                @if (session('success'))
-                    <div class="cms-alert success">{{ session('success') }}</div>
-                @endif
-
-                @if (session('error'))
-                    <div class="cms-alert error">{{ session('error') }}</div>
-                @endif
-
+                {{-- Pesan berhasil/gagal muncul sebagai pop-up dari layouts.admin --}}
                 @if ($errors->any() && ! $errors->hasAny(['section_label', 'section_type']))
                     <div class="cms-alert error">{{ $errors->first() }}</div>
                 @endif
@@ -1482,5 +1475,6 @@ daftarBagian?.addEventListener('dragend', async () => {
 @endsection
 
 @push('styles')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="{{ asset('css/admin/kelola-beranda.css') }}">
 @endpush
