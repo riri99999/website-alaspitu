@@ -162,6 +162,16 @@ class KontenDinamisTest extends TestCase
             ->assertSee(route('pemesanan.create', ['tiket' => $masuk->id]), false);
     }
 
+    public function test_semua_foto_show_bawaan_ada_filenya(): void
+    {
+        foreach (Event::with('galeri')->get() as $show) {
+            $this->assertNotEmpty($show->galeri, $show->nama_event);
+            foreach ($show->galeri->pluck('foto')->push($show->gambar) as $foto) {
+                $this->assertFileExists(public_path($foto));
+            }
+        }
+    }
+
     public function test_jam_website_memakai_wib(): void
     {
         $this->assertSame('Asia/Jakarta', config('app.timezone'));
