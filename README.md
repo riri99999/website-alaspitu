@@ -40,39 +40,42 @@ Ekstensi PHP yang dipakai: `mbstring`, `xml`, `curl`, `zip`, `fileinfo`, `openss
 
 ## Cara Install
 
-**1. Ambil kode dan pasang paketnya**
+**1. Ambil kode**
 
 ```bash
 git clone https://github.com/riri99999/website-alaspitu.git
 cd website-alaspitu
-composer install
 ```
 
-**2. Siapkan file `.env`**
+**2. Import database**
+
+Nyalakan MySQL, buat database kosong bernama `alaspitu` lewat phpMyAdmin atau HeidiSQL,
+lalu import file [`database/alaspitu.sql`](database/alaspitu.sql) ke dalamnya.
+
+**3. Siapkan dan jalankan website**
 
 ```bash
-copy .env.example .env
-php artisan key:generate
-```
-
-Di Linux atau Mac, ganti `copy` dengan `cp`.
-
-**3. Buat database**
-
-Nyalakan MySQL, lalu buat database kosong bernama `alaspitu` lewat phpMyAdmin atau HeidiSQL.
-Kalau nama database, username, atau password MySQL kamu berbeda, sesuaikan baris `DB_` di file `.env`.
-
-**4. Isi database dan jalankan**
-
-```bash
-php artisan migrate --seed
-php artisan storage:link
+composer setup
 php artisan serve
 ```
 
 Buka <http://127.0.0.1:8000>.
 
-Tidak perlu mengimpor file `.sql`, karena tabel dan data awal dibuat oleh perintah `migrate --seed`.
+`composer setup` memasang paket, membuat file `.env`, dan menyambungkan folder foto. Cukup dijalankan sekali.
+Kalau nama database, username, atau password MySQL kamu berbeda, sesuaikan baris `DB_` di file `.env`.
+
+<details>
+<summary>Tanpa import file <code>.sql</code></summary>
+
+Lewati langkah 2 (cukup buat database kosongnya), lalu setelah `composer setup` jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Hasilnya sama dengan import.
+
+</details>
 
 ## Akun Contoh
 
