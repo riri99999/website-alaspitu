@@ -1,59 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/images/logo-alaspitu.png" width="160" alt="Logo Alas Pitu">
 </p>
 
-## About Laravel
+<h1 align="center">Website Alas Pitu</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  Website wisata Alas Pitu: informasi wahana dan show, pemesanan tiket online, sampai e-ticket.<br>
+  Dibuat dengan Laravel 12 dan MySQL sebagai tugas besar kuliah.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Pengunjung**
 
-## Learning Laravel
+- Melihat beranda, tentang kami, wahana, jadwal show, dan harga tiket
+- Daftar dan login dengan email atau akun Google
+- Pesan tiket, lalu bayar lewat QRIS dan unggah bukti bayar
+- Diskon rombongan: 7% untuk 20-29 orang dan 10% untuk 30 orang ke atas
+- E-ticket dengan kode QR dan riwayat pemesanan
+- Memberi rating dan ulasan
+- Tombol WhatsApp untuk menghubungi admin
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**Admin**
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Dashboard ringkasan penjualan
+- Konfirmasi atau tolak pesanan
+- Kelola tiket, wahana, show, dan ulasan
+- Kelola isi halaman website tanpa mengubah kode
+- Riwayat pesanan dan laporan penjualan
 
-## Laravel Sponsors
+## Kebutuhan
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.2 ke atas
+- Composer
+- MySQL atau MariaDB (XAMPP atau Laragon sudah cukup)
+- Git
 
-### Premium Partners
+Ekstensi PHP yang dipakai: `mbstring`, `xml`, `curl`, `zip`, `fileinfo`, `openssl`, dan `pdo_mysql`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Cara Install
 
-## Contributing
+**1. Ambil kode**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/riri99999/website-alaspitu.git
+cd website-alaspitu
+```
 
-## Code of Conduct
+**2. Import database**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Nyalakan MySQL, buat database kosong bernama `alaspitu` lewat phpMyAdmin atau HeidiSQL,
+lalu import file [`database/alaspitu.sql`](database/alaspitu.sql) ke dalamnya.
 
-## Security Vulnerabilities
+**3. Siapkan dan jalankan website**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer setup
+php artisan serve
+```
 
-## License
+Buka <http://127.0.0.1:8000>.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`composer setup` memasang paket, membuat file `.env`, dan menyambungkan folder foto. Cukup dijalankan sekali.
+Kalau nama database, username, atau password MySQL kamu berbeda, sesuaikan baris `DB_` di file `.env`.
+
+<details>
+<summary>Tanpa import file <code>.sql</code></summary>
+
+Lewati langkah 2 (cukup buat database kosongnya), lalu setelah `composer setup` jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Hasilnya sama dengan import.
+
+</details>
+
+## Akun Contoh
+
+| Peran | Email | Password |
+|---|---|---|
+| Admin | `admin@alaspitu.com` | `password` |
+| Pengunjung | `desi123@gmail.com` | `password` |
+
+Akun ini hanya untuk mencoba di komputer sendiri. **Ganti semua password-nya sebelum website dipasang online.**
+
+## Login Google (opsional)
+
+Website tetap bisa dipakai tanpa bagian ini.
+
+1. Buat OAuth Client ID di [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
+2. Daftarkan alamat ini di *Authorized redirect URIs*: `http://127.0.0.1:8000/auth/google/callback`
+3. Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` di file `.env`.
+
+## Memperbarui Kode
+
+```bash
+git pull
+composer install
+php artisan migrate
+```
+
+Jangan memakai `migrate:fresh` kalau datanya masih diperlukan, karena perintah itu menghapus semua isi database.
+
+## Menjalankan Test
+
+```bash
+php artisan test
+```
+
+## Tim
+
+| Nama | Bagian |
+|---|---|
+| Desi Maulani | Akun dan admin |
+| Daniel Fransisco Hutapea | Halaman publik |
+| Raesya Fadhil Bachtiar | Pemesanan tiket |
+| Nisrina Zahiyah | Kelola tiket, konfirmasi pesanan, dan laporan |
