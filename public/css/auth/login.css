@@ -132,9 +132,21 @@ a {
 }
 
 .error {
-    color: red;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background: #FCE4E4;
+    color: #B42318;
     font-size: 13px;
-    margin-top: 6px;
+}
+
+.success {
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background: #DFEBDD;
+    color: #205C3B;
+    font-size: 13px;
 }
 
 .google-btn {

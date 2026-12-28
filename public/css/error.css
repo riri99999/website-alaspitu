@@ -1,0 +1,27 @@
+/* Tampilan halaman error (404, 500, dan lainnya) */
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;flex-direction:column;font-family:'Plus Jakarta Sans',sans-serif;background:#FDFAF1;color:#3a3a3a;line-height:1.5}
+img{display:block;max-width:100%}
+a{text-decoration:none}
+header,main{width:100%;max-width:1200px;margin:0 auto;padding:24px}
+header a{display:inline-block}
+header img{height:60px}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding-bottom:84px}
+.kode{font-size:128px;font-weight:700;line-height:1;color:#1F5C3A}
+.kode::after{content:"";display:block;width:60px;height:5px;margin:20px 0 24px;border-radius:4px;background:#FFB800}
+h1{font-size:36px;font-weight:500;line-height:1.25;color:#1F5C3A;margin-bottom:12px}
+.pesan{max-width:420px;font-size:16px;margin-bottom:32px}
+.tombol{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:12px 28px;border:1.5px solid #FFB800;border-radius:999px;background:#FFB800;color:#1F5C3A;font-size:15px;font-weight:600}
+.btn-garis{border-color:#1F5C3A;background:none}
+.btn:focus-visible,header a:focus-visible{outline:3px solid #1F5C3A;outline-offset:3px}
+.foto{width:100%;height:420px;object-fit:cover;border-radius:16px}
+
+@media (max-width: 800px){
+  header img{height:48px}
+  main{grid-template-columns:1fr;gap:28px;align-content:start;padding-top:8px;padding-bottom:40px}
+  .foto{height:220px;order:-1}
+  .kode{font-size:84px}
+  .kode::after{margin:14px 0 18px}
+  h1{font-size:28px}
+}
